@@ -1,0 +1,237 @@
+<!--
+title: CutFlow · قصّ الفيديوهات الطويلة إلى مقاطع قصص
+description: CutFlow تطبيق أندرويد يقصّ الفيديوهات الطويلة إلى مقاطع متتالية بطول القصص في واتساب وإنستغرام وسناب شات وفيسبوك، بجودة أصلية في الوضع السريع وقريبة جداً من الأصل في الدقيق، على جهازك، بلا إعلانات ودون إنترنت.
+-->
+<section class="wrap app-hero enter">
+  <img class="app-icon" src="{{asset:img/cutflow-icon.png}}" alt="أيقونة CutFlow" width="132" height="132">
+  {{wm:Cut|Flow}}
+  <h1>قصّ الفيديوهات الطويلة إلى مقاطع قصص</h1>
+  <p class="lead">اختر فيديو طويلاً، واختر أين ستنشره، فيقسّمه CutFlow إلى مقاطع متتالية بالطول المناسب لكل قصة. على جهازك مباشرة، ودون رفع أي شيء. الجودة أصلية في الوضع السريع، وقريبة جداً من الأصل في الدقيق.</p>
+  <div class="chips">
+    <span class="chip">{{icon:gem}}جودة أصلية في السريع</span>
+    <span class="chip">{{icon:crosshair}}جودة قريبة جداً من الأصل في الدقيق</span>
+    <span class="chip violet">{{icon:zap}}سريع جداً</span>
+    <span class="chip green">{{icon:wifi-off}}بدون إنترنت</span>
+    <span class="chip gold">{{icon:ban}}بلا إعلانات</span>
+  </div>
+  <div class="actions">
+    <span class="btn off">{{icon:timer}}قريباً على Google Play</span>
+    <a class="btn ghost magnet" href="#demo">جرّب التقسيم {{icon:arrow-down}}</a>
+  </div>
+</section>
+
+<section class="wrap band" id="demo">
+  <div class="head rise">
+    <h2>اعرف النتيجة قبل أن تقصّ</h2>
+    <p class="lead">اختر المنصة وطول الفيديو وطريقة القص، لترى كم مقطعاً ستحصل عليه ومدة كل مقطع.</p>
+  </div>
+  <div class="demo glass rise" id="split-demo"
+    data-unit="ث"
+    data-words='{"zero":"مقاطع","one":"مقطع","two":"مقطعان","few":"مقاطع","many":"مقطعاً","other":"مقطع"}'
+    data-even="كل المقاطع {s} ث بالضبط."
+    data-precise="كل مقطع {s} ث بالضبط، والأخير {last} ث."
+    data-single="مقطع واحد بطول الفيديو كله."
+    data-fast="مدد تقريبية بين {min} و{max} ث تحددها الإطارات المفتاحية، والأخير {last} ث.">
+    <div class="demo-controls">
+      <div class="field">
+        <span id="plat-label">أين ستنشر المقاطع؟</span>
+        <div class="plats" role="radiogroup" aria-labelledby="plat-label">
+          <button class="plat" type="button" role="radio" aria-checked="true" data-sec="90">واتساب <small>90 ث</small></button>
+          <button class="plat" type="button" role="radio" aria-checked="false" data-sec="60">إنستغرام <small>60 ث</small></button>
+          <button class="plat" type="button" role="radio" aria-checked="false" data-sec="60">سناب شات <small>60 ث</small></button>
+          <button class="plat" type="button" role="radio" aria-checked="false" data-sec="60">فيسبوك <small>60 ث</small></button>
+          <button class="plat" type="button" role="radio" aria-checked="false" data-sec="custom">مخصص</button>
+        </div>
+        <div class="range" id="custom-row" hidden>
+          <label for="custom-sec">مدة المقطع</label>
+          <input type="range" id="custom-sec" min="5" max="180" step="1" value="30">
+          <output for="custom-sec" id="custom-out">30 ث</output>
+        </div>
+      </div>
+      <div class="field">
+        <label for="video-len">طول الفيديو</label>
+        <div class="range">
+          <input type="range" id="video-len" min="30" max="1200" step="5" value="450">
+          <output for="video-len" id="video-out">7:30</output>
+        </div>
+        <span id="mode-label">طريقة القص</span>
+        <div class="seg" role="radiogroup" aria-labelledby="mode-label">
+          <button type="button" role="radio" aria-checked="true" data-mode="precise" data-hint="كل المقاطع بالمدة نفسها تماماً، بجودة قريبة جداً من الأصل. يستغرق وقتاً أطول.">دقيق</button>
+          <button type="button" role="radio" aria-checked="false" data-mode="fast" data-hint="فوري وبالجودة الأصلية، لكن المدد تتفاوت بحسب مواضع الإطارات المفتاحية.">سريع</button>
+        </div>
+        <p class="note" id="mode-hint">كل المقاطع بالمدة نفسها تماماً، بجودة قريبة جداً من الأصل. يستغرق وقتاً أطول.</p>
+      </div>
+    </div>
+    <div class="timeline">
+      <div class="track-wrap">
+        <span class="blade" aria-hidden="true">{{icon:scissors}}</span>
+        <div class="track" id="track" aria-hidden="true"></div>
+      </div>
+      <div class="ticks" aria-hidden="true"><span>0:00</span><span id="end-time">7:30</span></div>
+      <div class="readout"><b id="count">5</b><span id="count-word">مقاطع</span><span class="muted" id="detail">كل المقاطع 90 ث بالضبط.</span></div>
+      <p class="sr-only" id="demo-live" aria-live="polite"></p>
+      <p class="note">مثال توضيحي. في التطبيق تُحسب المقاطع من فيديوك نفسه، وتعرضها قائمة المقاطع قبل القص.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap band" id="features">
+  <div class="head rise">
+    <h2>كل ما تحتاجه لقصص متتالية</h2>
+    <p class="lead">أدوات قليلة ومتقنة، تكفي لتحويل أي فيديو طويل إلى سلسلة قصص مرتبة.</p>
+  </div>
+  <div class="grid g3">
+    <article class="feature glass lit tilt rise">
+      <span class="badge-icon">{{icon:crosshair}}</span>
+      <h3>القص الدقيق</h3>
+      <p>كل المقاطع بالمدة نفسها تماماً، والأخير فقط قد يكون أقصر. يُعاد ترميز كل مقطع بمعدل بت قريب من الأصل، فتبقى الجودة قريبة جداً منه.</p>
+    </article>
+    <article class="feature glass lit tilt rise">
+      <span class="badge-icon">{{icon:zap}}</span>
+      <h3>القص السريع</h3>
+      <p>ينسخ البيانات كما هي دون إعادة ترميز، فيكون فورياً تقريباً وبالجودة الأصلية كاملة. تتفاوت المدد قليلاً بحسب مواضع الإطارات المفتاحية.</p>
+    </article>
+    <article class="feature glass lit tilt rise">
+      <span class="badge-icon">{{icon:eye}}</span>
+      <h3>معاينة الانتقالات</h3>
+      <p>في القص الدقيق، المس رمز المقص بين مقطعين لتشاهد لحظة الانتقال قبل أن تبدأ، فلا تستهلك مساحة هاتفك في نتيجة لا تريدها.</p>
+    </article>
+    <article class="feature glass lit tilt rise">
+      <span class="badge-icon">{{icon:timer}}</span>
+      <h3>يعمل في الخلفية</h3>
+      <p>غادر التطبيق وتابع يومك. يظهر التقدم في إشعار، ويخبرك حين تنتهي المقاطع أو إن حدث خطأ.</p>
+    </article>
+    <article class="feature glass lit tilt rise">
+      <span class="badge-icon">{{icon:folder}}</span>
+      <h3>مرتّب في معرضك</h3>
+      <p>لكل فيديو مجلد خاص داخل Movies/CutFlow، بأسماء مرقّمة بالترتيب. و«تحميل» يعيد المقاطع إلى أعلى المعرض دون نسخ مكررة.</p>
+    </article>
+    <article class="feature glass lit tilt rise">
+      <span class="badge-icon">{{icon:languages}}</span>
+      <h3>عربي وإنجليزي</h3>
+      <p>واجهة عربية كاملة من اليمين إلى اليسار، والإنجليزية بلمسة واحدة من الإعدادات.</p>
+    </article>
+  </div>
+</section>
+
+<section class="wrap band" id="how">
+  <div class="head rise">
+    <h2>كيف يعمل؟</h2>
+  </div>
+  <div class="steps">
+    <article class="step glass lit rise">
+      <span class="num">1</span>
+      <h3>اختر فيديو طويلاً</h3>
+      <p class="muted">من المعرض، أو شارِكه إلى CutFlow من أي تطبيق.</p>
+    </article>
+    <article class="step glass lit rise">
+      <span class="num">2</span>
+      <h3>اختر المنصة</h3>
+      <p class="muted">تُضبط مدة كل مقطع تلقائياً على حدّ القصة فيها: 90 ثانية لواتساب، و60 لإنستغرام وسناب شات وفيسبوك، أو مدة تختارها من 5 إلى 180 ثانية.</p>
+    </article>
+    <article class="step glass lit rise">
+      <span class="num">3</span>
+      <h3>راجع الانتقالات واقطع</h3>
+      <p class="muted">شاهد نقاط القص قبل الحفظ، ثم تجد المقاطع مرتبة في معرضك.</p>
+    </article>
+  </div>
+</section>
+
+<section class="wrap band" id="plans">
+  <div class="head rise">
+    <h2>مجاني كل يوم، أو Pro مدى الحياة</h2>
+    <p class="lead">الخطة المجانية كاملة الميزات. وPro يرفع الحد اليومي بدفعة واحدة، بلا اشتراك.</p>
+  </div>
+  <div class="plans">
+    <article class="plan glass rise">
+      <h3>مجاني</h3>
+      <ul>
+        <li>{{icon:check-circle}}فيديوهان كل يوم، بكل الميزات</li>
+        <li>{{icon:check-circle}}القص الدقيق والسريع ومعاينة الانتقالات</li>
+        <li>{{icon:check-circle}}بلا إعلانات ولا علامة مائية</li>
+        <li>{{icon:check-circle}}يتجدد الحد مع بداية كل يوم</li>
+      </ul>
+    </article>
+    <article class="plan pro glass rise" id="pro-card">
+      <div class="fall" aria-hidden="true"><canvas></canvas></div>
+      {{wmpro}}
+      <h3>CutFlow Pro</h3>
+      <p class="muted">دفعة واحدة، ولك مدى الحياة.</p>
+      <ul>
+        <li>{{icon:check-circle}}قصّ فيديوهات بلا حد يومي</li>
+        <li>{{icon:check-circle}}دفعة واحدة، بلا اشتراك ولا تجديد</li>
+        <li>{{icon:check-circle}}يعود معك على أي هاتف أندرويد بحساب Google نفسه</li>
+      </ul>
+      <p class="fine">الخطة المجانية فيها كل الميزات بلا إعلانات. Pro يرفع الحد اليومي فقط.</p>
+      <p class="price">يظهر السعر داخل التطبيق بعملتك المحلية عبر Google Play، قبل أن تدفع.</p>
+      <p class="fine">«مدى الحياة»: دفعة واحدة بلا اشتراك ولا تجديد، ويبقى Pro مفعّلاً على حساب Google الذي دفعت به ما دام CutFlow متاحاً على Google Play. لا نلتزم بتحديثات أو ميزات مستقبلية. <a href="{{link:cutflow-terms}}#pro">التفاصيل في شروط الاستخدام</a></p>
+      <p class="note">المس البطاقة لترى احتفال Pro.</p>
+    </article>
+  </div>
+</section>
+
+<section class="wrap band" id="faq">
+  <div class="head rise">
+    <h2>أسئلة شائعة</h2>
+  </div>
+  <div class="faq">
+    <details class="q glass" name="faq">
+      <summary>هل يرفع CutFlow فيديوهاتي إلى الإنترنت؟{{icon:chevron}}</summary>
+      <div><p>لا. تتم المعالجة كلها على هاتفك، والتطبيق لا يطلب إذن الإنترنت أصلاً، فلا يستطيع إرسال أي شيء.</p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>هل تنقص جودة المقاطع؟{{icon:chevron}}</summary>
+      <div><p>في القص السريع تبقى الجودة الأصلية كما هي تماماً، لأن البيانات تُنسخ دون إعادة ترميز. وفي القص الدقيق يُعاد ترميز المقاطع بمعدل بت قريب من الأصل، فتبقى الجودة قريبة جداً منه.</p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>ما الفرق بين القص الدقيق والسريع؟{{icon:chevron}}</summary>
+      <div><p>الدقيق يعطي مقاطع متساوية تماماً، لكنه يستغرق وقتاً أطول. والسريع فوري تقريباً وبالجودة الأصلية، لكن المقطع لا يبدأ إلا عند «إطار مفتاحي»، فتتفاوت المدد قليلاً. وإن كانت الإطارات المفتاحية متباعدة، كما في تسجيلات الشاشة، ينبّهك التطبيق قبل البدء.</p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>أين أجد المقاطع بعد القص؟{{icon:chevron}}</summary>
+      <div><p>في معرض الصور داخل مجلد Movies/CutFlow، ولكل فيديو مجلد خاص به. وتجدها أيضاً في تبويب «مقاطعي» داخل التطبيق، حيث يمكنك تشغيلها ومشاركتها وحذفها.</p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>ماذا يحدث عند انتهاء الفيديوهات المجانية؟{{icon:chevron}}</summary>
+      <div><p>تُحتسب الفيديوهات المختلفة فقط: يمكنك إعادة قص فيديو قصصته اليوم دون أن يُحتسب مجدداً، ولا يُحتسب فيديو لم يُحفظ منه مقطع. أما فيديو جديد بعد انتهاء الحد فينتظر بداية اليوم التالي، حين يعود الحد كاملاً. ويمكنك شراء Pro مرة واحدة لتقصّ بلا حد يومي.</p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>اشتريت Pro ثم غيّرت هاتفي، فهل أدفع مجدداً؟{{icon:chevron}}</summary>
+      <div><p>لا. ثبّت CutFlow على الهاتف الجديد بحساب Google نفسه، فيعود Pro تلقائياً، أو من «استعادة الشراء» في التطبيق. والشراء مرتبط بحساب Google الذي دفعت به، فلا يظهر على حساب آخر.</p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>ما معنى «مدى الحياة» في Pro؟{{icon:chevron}}</summary>
+      <div><p>«مدى الحياة» تعني دفعة واحدة بلا اشتراك ولا تجديد. يبقى Pro مفعّلاً على حساب Google الذي دفعت به ما دام CutFlow متاحاً على Google Play. ولا تعني التزاماً بتحديثات أو ميزات مستقبلية، ولا أن كل ما نصنعه لاحقاً سيكون داخل Pro. التفاصيل في <a href="{{link:cutflow-terms}}#pro">شروط الاستخدام</a>.</p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>هل يشمل Pro تطبيقاتكم الأخرى؟{{icon:chevron}}</summary>
+      <div><p>لا. Pro خاص بـCutFlow. ولكل تطبيق من Naqa Labs شراؤه الخاص إن كان له شراء، وسنوضح ذلك في كل تطبيق.</p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>لماذا لا أستطيع الشراء؟{{icon:chevron}}</summary>
+      <div><p>يتم الشراء عبر Google Play، فيعمل عند تثبيت CutFlow منه على هاتف فيه خدمات Google. وإن ثبّتّه من مصدر آخر فتتوفر الخطة المجانية فقط.</p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>كيف أسترد المبلغ؟{{icon:chevron}}</summary>
+      <div><p>تخضع المدفوعات لسياسة الاسترداد في Google Play، ويمكنك طلب الاسترداد من سجل طلباتك فيه. وإن قُبل الطلب، يعود التطبيق إلى الخطة المجانية. <a href="https://support.google.com/googleplay/answer/2479637?hl=ar">سياسة الاسترداد في Google Play</a></p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>هل يعمل CutFlow على هاتفي؟{{icon:chevron}}</summary>
+      <div><p>يعمل على هواتف أندرويد بالإصدار 10 أو أحدث.</p></div>
+    </details>
+  </div>
+</section>
+
+<section class="wrap band">
+  <div class="contact glass lit rise">
+    <div>
+      <h2>خصوصيتك أولاً</h2>
+      <p class="muted">لا يجمع CutFlow أي بيانات، ولا يحتاج إلى حساب. اقرأ التفاصيل كاملة بلغة واضحة.</p>
+    </div>
+    <div class="actions">
+      <a class="btn magnet" href="{{link:cutflow-privacy}}">{{icon:shield}}سياسة الخصوصية</a>
+      <a class="btn ghost magnet" href="{{link:cutflow-terms}}">{{icon:file}}شروط الاستخدام</a>
+    </div>
+  </div>
+  <p class="note tm">واتساب وإنستغرام وسناب شات وفيسبوك علامات تجارية مملوكة لأصحابها، وتُذكر أسماؤها لتوضيح مدد القصص فقط. CutFlow غير تابع لها ولا معتمد منها.</p>
+</section>

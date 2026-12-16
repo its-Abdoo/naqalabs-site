@@ -1,0 +1,765 @@
+/*
+ * naqalabs.com interactions: the options sheet, the sliding navigation pill, light and tilt on glass,
+ * the wordmark cut, copying addresses, the language tip, the CutFlow split demo and the Pro card's falling foil.
+ * No trackers and no network requests. Preferences stay in this browser.
+ */
+{
+  const d = document.documentElement;
+  const body = document.body;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const keep = (area) => ({
+    get(k) {
+      try {
+        return window[area].getItem(k);
+      } catch (e) {
+        return null;
+      }
+    },
+    set(k, v) {
+      try {
+        window[area].setItem(k, v);
+      } catch (e) {}
+    },
+  });
+  const local = keep("localStorage");
+  const session = keep("sessionStorage");
+  const media = (q) => {
+    try {
+      return matchMedia(q);
+    } catch (e) {
+      return { matches: false, addEventListener() {} };
+    }
+  };
+  const finePointer = media("(hover: hover) and (pointer: fine)");
+  const phone = media("(max-width: 860px)");
+  const still = () => d.dataset.motion === "reduce";
+  const rtl = d.dir === "rtl";
+  const buzz = (pattern) => {
+    if (still() || !navigator.vibrate) return;
+    try {
+      navigator.vibrate(pattern);
+    } catch (e) {}
+  };
+
+  /* ---------- Toast ---------- */
+
+  const toastEl = $(".toast");
+  let toastTimer = 0;
+  const toast = (text, action, lang) => {
+    if (!toastEl) return;
+    clearTimeout(toastTimer);
+    const span = document.createElement("span");
+    span.textContent = text;
+    toastEl.replaceChildren(span);
+    if (action) toastEl.append(action);
+    toastEl.lang = lang || d.lang;
+    toastEl.dir = (lang || d.lang) === "ar" ? "rtl" : "ltr";
+    toastEl.classList.add("show");
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), action ? 9000 : 2400);
+  };
+
+  /* ---------- Preferences: motion and transparency ---------- */
+
+  const prefs = {
+    motion: { key: "naqa.motion", on: "full", off: "reduce" },
+    glass: { key: "naqa.glass", on: "solid", off: "glass" },
+  };
+  const switches = $$("[data-pref]");
+  const syncSwitches = () =>
+    switches.forEach((sw) => {
+      const p = prefs[sw.dataset.pref];
+      sw.setAttribute("aria-checked", String(d.dataset[sw.dataset.pref] === p.on));
+    });
+  switches.forEach((sw) =>
+    sw.addEventListener("click", () => {
+      const name = sw.dataset.pref;
+      const p = prefs[name];
+      const value = d.dataset[name] === p.on ? p.off : p.on;
+      d.dataset[name] = value;
+      local.set(p.key, value);
+      syncSwitches();
+      buzz(8);
+    }),
+  );
+  syncSwitches();
+  $$("[data-lang]").forEach((a) => a.addEventListener("click", () => local.set("naqa.lang", a.dataset.lang)));
+
+  /* ---------- Options: a bottom sheet on phones, a floating panel on wide screens ---------- */
+
+  const wrap = $("#options");
+  const sheet = wrap && $(".sheet", wrap);
+  const openers = $$("[data-open-options]");
+  let opener = null;
+  let hideTimer = 0;
+  const focusables = () =>
+    $$('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])', sheet).filter((el) => el.getClientRects().length);
+
+  const openOptions = (from) => {
+    clearTimeout(hideTimer);
+    opener = from;
+    wrap.hidden = false;
+    sheet.style.translate = "";
+    void sheet.offsetWidth;
+    wrap.classList.add("open");
+    // The sheet has its own language switch: a tip about the other language would only sit under it.
+    if (toastEl) { clearTimeout(toastTimer); toastEl.classList.remove("show"); }
+    openers.forEach((b) => b.setAttribute("aria-expanded", "true"));
+    if (phone.matches) body.style.overflow = "hidden";
+    sheet.focus({ preventScroll: true });
+    buzz(10);
+  };
+  const closeOptions = () => {
+    if (!wrap.classList.contains("open")) return;
+    wrap.classList.remove("open");
+    sheet.style.translate = "";
+    openers.forEach((b) => b.setAttribute("aria-expanded", "false"));
+    body.style.overflow = "";
+    hideTimer = setTimeout(() => (wrap.hidden = true), still() ? 0 : 440);
+    if (opener) opener.focus({ preventScroll: true });
+  };
+
+  if (wrap && sheet) {
+    openers.forEach((b) => b.addEventListener("click", () => (wrap.classList.contains("open") ? closeOptions() : openOptions(b))));
+    $$("[data-close]", wrap).forEach((b) => b.addEventListener("click", closeOptions));
+    wrap.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeOptions();
+      } else if (e.key === "Tab") {
+        const f = focusables();
+        if (!f.length) return;
+        const first = f[0];
+        const last = f[f.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === sheet)) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    // Drag the sheet down to close it, as on the phone.
+    let startY = 0;
+    let dy = 0;
+    let t0 = 0;
+    let dragging = false;
+    const down = (e) => {
+      if (!phone.matches || e.target.closest("button, a")) return;
+      dragging = true;
+      startY = e.clientY;
+      dy = 0;
+      t0 = performance.now();
+      sheet.style.transition = "none";
+      e.currentTarget.setPointerCapture(e.pointerId);
+    };
+    const move = (e) => {
+      if (!dragging) return;
+      dy = Math.max(0, e.clientY - startY);
+      sheet.style.translate = `0 ${dy}px`;
+    };
+    const up = () => {
+      if (!dragging) return;
+      dragging = false;
+      sheet.style.transition = "";
+      const speed = dy / Math.max(1, performance.now() - t0);
+      if (dy > 110 || speed > 0.6) closeOptions();
+      else sheet.style.translate = "";
+    };
+    [$(".handle", wrap), $(".sheet-head", wrap)].forEach((el) => {
+      if (!el) return;
+      el.addEventListener("pointerdown", down);
+      el.addEventListener("pointermove", move);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointercancel", up);
+    });
+  }
+
+  /* ---------- The pill that slides under the current page ---------- */
+
+  const shown = {};
+  const place = (bar, name, rect, animate) => {
+    const pill = $(".pill", bar);
+    if (!pill || !rect) return;
+    if (!animate || still()) pill.style.transition = "none";
+    pill.style.width = rect.w + "px";
+    pill.style.height = rect.h + "px";
+    pill.style.translate = `${rect.x}px ${rect.y}px`;
+    pill.classList.add("on");
+    shown[name] = rect;
+    if (!animate || still()) {
+      void pill.offsetWidth;
+      pill.style.transition = "";
+    }
+  };
+  const box = (el) => el && { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
+  let carried = null;
+  try {
+    carried = JSON.parse(session.get("naqa.pill") || "null");
+  } catch (e) {}
+  session.set("naqa.pill", "null");
+  const bars = $$(".links, .tabbar").map((bar) => ({ bar, name: bar.classList.contains("tabbar") ? "tab" : "top" }));
+  const settle = (animate) =>
+    bars.forEach(({ bar, name }) => {
+      const current = $('[aria-current="page"]', bar);
+      if (current && bar.offsetParent !== null) place(bar, name, box(current), animate);
+    });
+  bars.forEach(({ bar, name }) => {
+    const current = $('[aria-current="page"]', bar);
+    if (current && carried && carried.bar === name && !still()) {
+      place(bar, name, carried, false);
+      requestAnimationFrame(() => requestAnimationFrame(() => place(bar, name, box(current), true)));
+    } else if (current) {
+      place(bar, name, box(current), false);
+    }
+    $$("a", bar).forEach((link) => {
+      link.addEventListener("click", () => {
+        if (shown[name]) session.set("naqa.pill", JSON.stringify({ bar: name, ...shown[name] }));
+        buzz(6);
+      });
+      if (name === "top") link.addEventListener("pointerenter", () => finePointer.matches && place(bar, name, box(link), true));
+    });
+    if (name === "top")
+      bar.addEventListener("pointerleave", () => {
+        const pill = $(".pill", bar);
+        if (current) place(bar, name, box(current), true);
+        else if (pill) pill.classList.remove("on");
+      });
+  });
+  let resizeFrame = 0;
+  addEventListener("resize", () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => settle(false));
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => settle(false));
+
+  /* ---------- Light that follows the pointer, and a gentle tilt ---------- */
+
+  $$(".lit").forEach((el) => {
+    const tilt = el.classList.contains("tilt");
+    let frame = 0;
+    const light = (e) => {
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        el.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+        el.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+        el.style.setProperty("--lit", "1");
+        if (tilt && e.pointerType === "mouse" && finePointer.matches && !still()) {
+          el.style.setProperty("--rx", ((0.5 - y) * 6).toFixed(2) + "deg");
+          el.style.setProperty("--ry", ((x - 0.5) * 8).toFixed(2) + "deg");
+        }
+      });
+    };
+    const reset = () => {
+      cancelAnimationFrame(frame);
+      el.style.setProperty("--lit", "0");
+      el.style.removeProperty("--rx");
+      el.style.removeProperty("--ry");
+    };
+    el.addEventListener("pointermove", light);
+    el.addEventListener("pointerdown", light);
+    el.addEventListener("pointerleave", reset);
+    el.addEventListener("pointercancel", reset);
+    el.addEventListener("pointerup", (e) => e.pointerType !== "mouse" && setTimeout(reset, 500));
+  });
+
+  /* ---------- Buttons lean toward the pointer ---------- */
+
+  $$(".magnet").forEach((el) => {
+    el.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" || still()) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--tx", ((e.clientX - r.left - r.width / 2) * 0.16).toFixed(1) + "px");
+      el.style.setProperty("--ty", ((e.clientY - r.top - r.height / 2) * 0.26).toFixed(1) + "px");
+    });
+    el.addEventListener("pointerleave", () => {
+      el.style.removeProperty("--tx");
+      el.style.removeProperty("--ty");
+    });
+  });
+
+  /* ---------- A soft glow follows the mouse across the page ---------- */
+
+  const glow = $(".aurora b");
+  if (glow) {
+    let gx = 0;
+    let gy = 0;
+    let glowFrame = 0;
+    addEventListener(
+      "pointermove",
+      (e) => {
+        if (e.pointerType !== "mouse" || still()) return;
+        gx = e.clientX;
+        gy = e.clientY;
+        if (!glowFrame)
+          glowFrame = requestAnimationFrame(() => {
+            glowFrame = 0;
+            glow.style.translate = `${gx}px ${gy}px`;
+            glow.style.opacity = "1";
+          });
+      },
+      { passive: true },
+    );
+    document.addEventListener("pointerleave", () => (glow.style.opacity = "0"));
+  }
+
+  /* ---------- The wordmark: a tap replays the cut ---------- */
+
+  const snip = (wm) => {
+    wm.classList.remove("snip");
+    void wm.offsetWidth;
+    wm.classList.add("snip");
+  };
+  $$(".wm").forEach((wm) => {
+    if (wm.closest(".phone, .pane-stage")) return;
+    wm.addEventListener("click", () => {
+      snip(wm);
+      buzz(12);
+    });
+    wm.addEventListener("animationend", (e) => {
+      if (e.animationName === "flash" || e.animationName === "hop") wm.classList.remove("snip");
+    });
+  });
+
+  /* ---------- Copy an address ---------- */
+
+  const copyText = (text) => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => true, () => legacyCopy(text));
+    } catch (e) {}
+    return Promise.resolve(legacyCopy(text));
+  };
+  const legacyCopy = (text) => {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.className = "sr-only";
+      body.append(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  };
+  $$("[data-copy]").forEach((b) =>
+    b.addEventListener("click", () => {
+      copyText(b.dataset.copy).then((ok) => {
+        toast(ok ? body.dataset.copied : b.dataset.copy);
+        if (!ok) return;
+        buzz(10);
+        b.classList.add("done");
+        setTimeout(() => b.classList.remove("done"), 1600);
+      });
+    }),
+  );
+
+  /* ---------- A one-time tip when the browser prefers the other language ---------- */
+
+  {
+    const other = body.dataset.otherLang;
+    const wanted = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
+    if (other && wanted.startsWith(other) && !local.get("naqa.langHint") && !local.get("naqa.lang")) {
+      setTimeout(() => {
+        const go = document.createElement("a");
+        go.className = "btn small";
+        go.href = body.dataset.otherHref;
+        go.textContent = body.dataset.hintGo;
+        go.addEventListener("click", () => local.set("naqa.lang", other));
+        toast(body.dataset.hint, go, other);
+        local.set("naqa.langHint", "1");
+      }, 1400);
+    }
+  }
+
+  /* ---------- Documents: the section in view lights up in the contents row ---------- */
+
+  const toc = $(".toc");
+  if (toc && "IntersectionObserver" in window) {
+    const links = $$("a", toc);
+    const row = $(".toc-row", toc) || toc;
+    const byId = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
+    const spy = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((en) => {
+          const link = en.isIntersecting && byId.get(en.target.id);
+          if (!link) return;
+          links.forEach((a) => a.removeAttribute("aria-current"));
+          link.setAttribute("aria-current", "true");
+          const r = link.getBoundingClientRect();
+          const c = row.getBoundingClientRect();
+          row.scrollBy({ left: r.left + r.width / 2 - (c.left + c.width / 2), behavior: still() ? "auto" : "smooth" });
+        }),
+      { rootMargin: "-35% 0px -60% 0px" },
+    );
+    byId.forEach((_, id) => {
+      const section = document.getElementById(id);
+      if (section) spy.observe(section);
+    });
+  }
+
+  /* ---------- Pro card: a slow fall of gold foil, inside the card ---------- */
+
+  /*
+   * Ambient and continuous: a few dozen flakes of foil fall under gravity with a little air drag,
+   * sway, spin and flip. The canvas is clipped to the card and sits behind its text, so nothing leaves
+   * the card and the words stay readable. It runs only while the card is on screen and the tab is
+   * visible, and with motion off it draws one still frame. A tap sends a short, denser shower.
+   */
+  const pro = $("#pro-card");
+  const fallBox = pro && $(".fall", pro);
+  if (fallBox) {
+    const canvas = $("canvas", fallBox);
+    const ctx = canvas.getContext("2d");
+    const colors = ["#ffd66e", "#ffb45c", "#ff8a7a", "#ff7eb3", "#e3a2ff", "#fff3d6"];
+    const depths = [0.55, 0.8, 1];
+    // A soft round glow per colour, drawn once and reused around the nearest flakes.
+    const glows = colors.map((c) => {
+      const sprite = document.createElement("canvas");
+      sprite.width = sprite.height = 48;
+      const g = sprite.getContext("2d");
+      const ring = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+      ring.addColorStop(0, c + "aa");
+      ring.addColorStop(1, c + "00");
+      g.fillStyle = ring;
+      g.fillRect(0, 0, 48, 48);
+      return sprite;
+    });
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    let W = 1;
+    let H = 1;
+    let flakes = [];
+    let raf = 0;
+    let last = 0;
+    let onScreen = false;
+
+    // fresh: start above the top edge. shower: a tap's burst, faster and removed once it has fallen.
+    const flake = (fresh, shower) => {
+      const z = depths[(Math.random() * depths.length) | 0];
+      const w = rnd(5, 9) * z + 2;
+      return {
+        z,
+        w,
+        h: w * rnd(1.5, 2.3),
+        x0: rnd(0, W),
+        y: fresh ? rnd(shower ? -H * 0.3 : -H * 0.12, -6) : rnd(0, H),
+        vy: rnd(4, 20) * z,
+        top: rnd(36, 74) * z * (shower ? 1.9 : 1),
+        sway: rnd(6, 20) * z,
+        swayRate: rnd(0.5, 1.2),
+        phase: rnd(0, 6.283),
+        rot: rnd(0, 6.283),
+        spin: rnd(-1.5, 1.5),
+        flip: rnd(0, 6.283),
+        flipRate: rnd(1.4, 3.2),
+        ci: (Math.random() * colors.length) | 0,
+        shower: !!shower,
+      };
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "lighter";
+      for (const f of flakes) {
+        // Fade in just under the top edge and out above the bottom edge, so flakes never pop.
+        const edge = Math.min(1, Math.max(0, f.y) / (H * 0.1)) * Math.min(1, Math.max(0, H - f.y) / (H * 0.18));
+        if (edge <= 0) continue;
+        const face = Math.abs(Math.cos(f.flip)); // 1: flat to the viewer, 0: on its edge
+        const alpha = edge * (0.4 + 0.6 * f.z) * (0.45 + 0.55 * face);
+        ctx.save();
+        ctx.translate(f.x0 + Math.sin(f.phase) * f.sway, f.y);
+        if (f.z === 1) {
+          // The glow of real foil catching light, round and unaffected by the flake's tumble.
+          const r = f.h * 1.2;
+          ctx.globalAlpha = alpha * 0.5;
+          ctx.drawImage(glows[f.ci], -r, -r, r * 2, r * 2);
+        }
+        ctx.rotate(f.rot);
+        ctx.scale(1, Math.max(0.12, face));
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = colors[f.ci];
+        ctx.fillRect(-f.w / 2, -f.h / 2, f.w, f.h);
+        ctx.globalAlpha = alpha * 0.5 * face;
+        ctx.fillStyle = "#fff"; // a glint along one edge
+        ctx.fillRect(-f.w / 2, -f.h / 2, f.w, Math.max(1, f.h * 0.22));
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+    };
+
+    const fit = () => {
+      const box = fallBox.getBoundingClientRect();
+      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      W = Math.max(1, Math.round(box.width));
+      H = Math.max(1, Math.round(box.height));
+      canvas.width = W * ratio;
+      canvas.height = H * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const count = Math.max(18, Math.min(40, Math.round((W * H) / 9000)));
+      flakes = Array.from({ length: count }, () => flake(false));
+      draw();
+    };
+
+    const frame = (now) => {
+      raf = 0;
+      const dt = Math.min(0.033, (now - last) / 1000);
+      last = now;
+      for (const f of flakes) {
+        f.vy += (f.top - f.vy) * Math.min(1, dt * 1.4); // gravity against drag: a gentle terminal speed
+        f.y += f.vy * dt;
+        f.phase += f.swayRate * dt;
+        f.rot += f.spin * dt;
+        f.flip += f.flipRate * dt;
+      }
+      flakes = flakes.filter((f) => !(f.shower && f.y > H + 12));
+      for (const f of flakes) if (f.y > H + 12) Object.assign(f, flake(true));
+      draw();
+      run();
+    };
+
+    const run = () => {
+      const go = onScreen && !document.hidden && !still();
+      if (go && !raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      } else if (!go && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(fallBox);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(
+        (entries) => {
+          onScreen = entries.some((en) => en.isIntersecting);
+          run();
+        },
+        { threshold: 0.05 },
+      ).observe(pro);
+    }
+    document.addEventListener("visibilitychange", run);
+    new MutationObserver(run).observe(d, { attributes: true, attributeFilter: ["data-motion"] });
+
+    pro.addEventListener("click", (e) => {
+      if (e.target.closest("a")) return;
+      const wm = $(".wm", pro);
+      if (wm && !e.target.closest(".wm")) snip(wm);
+      if (!still() && flakes.length < 110) for (let i = 0; i < 34; i++) flakes.push(flake(true, true));
+      buzz([12, 40, 18]);
+    });
+  }
+
+  /* ---------- The CutFlow split demo ---------- */
+
+  const demo = $("#split-demo");
+  if (demo) {
+    const track = $("#track", demo);
+    const blade = $(".blade", demo);
+    const plats = $$(".plat", demo);
+    const modes = $$("[data-mode]", demo);
+    const customRow = $("#custom-row", demo);
+    const customSec = $("#custom-sec", demo);
+    const customOut = $("#custom-out", demo);
+    const videoLen = $("#video-len", demo);
+    const videoOut = $("#video-out", demo);
+    const endTime = $("#end-time", demo);
+    const countEl = $("#count", demo);
+    const wordEl = $("#count-word", demo);
+    const detailEl = $("#detail", demo);
+    const hintEl = $("#mode-hint", demo);
+    const live = $("#demo-live", demo);
+    const unit = demo.dataset.unit;
+    const words = JSON.parse(demo.dataset.words);
+    const plural = (() => {
+      try {
+        return new Intl.PluralRules(d.lang);
+      } catch (e) {
+        return { select: (n) => (n === 1 ? "one" : "other") };
+      }
+    })();
+    const say = (template, values) => template.replace(/\{(\w+)\}/g, (_, k) => values[k]);
+    const clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+    const num = (n) => (Math.round(n * 10) / 10).toLocaleString("en");
+    let platform = plats.find((p) => p.getAttribute("aria-checked") === "true");
+    let mode = "precise";
+    let timers = [];
+
+    // Precise: every clip exactly the target, the last holds the rest.
+    // Fast: each cut lands on the last keyframe at or before the target (about every 2 s here),
+    // so clips run a little short and vary, as with -c copy.
+    const plan = (total, target) => {
+      const cuts = [0];
+      if (mode === "precise") {
+        for (let at = target; at < total; at += target) cuts.push(at);
+      } else {
+        const keyframe = (i) => (i === 0 ? 0 : i * 2 + (((i * 9301 + 49297) % 233280) / 233280) * 0.8 - 0.4);
+        let cursor = 0;
+        while (total - cursor > target) {
+          const goal = cursor + target;
+          let i = Math.floor(goal / 2) + 1;
+          while (keyframe(i) > goal) i--;
+          const at = keyframe(i);
+          if (at <= cursor) break;
+          cuts.push(at);
+          cursor = at;
+        }
+      }
+      cuts.push(total);
+      return cuts.slice(1).map((end, i) => end - cuts[i]);
+    };
+
+    const render = (animate) => {
+      timers.forEach(clearTimeout);
+      timers = [];
+      const target = platform.dataset.sec === "custom" ? +customSec.value : +platform.dataset.sec;
+      const total = +videoLen.value;
+      const clips = plan(total, target);
+      const n = clips.length;
+
+      videoOut.textContent = clock(total);
+      endTime.textContent = clock(total);
+      customOut.textContent = `${target} ${unit}`;
+      countEl.textContent = n.toLocaleString("en");
+      wordEl.textContent = words[plural.select(n)] || words.other;
+      const last = clips[n - 1];
+      const rest = clips.slice(0, -1);
+      let detail;
+      if (n === 1) detail = demo.dataset.single;
+      else if (mode === "precise") detail = last === target ? say(demo.dataset.even, { s: target }) : say(demo.dataset.precise, { s: target, last: num(last) });
+      else detail = say(demo.dataset.fast, { min: num(Math.min(...rest)), max: num(Math.max(...rest)), last: num(last) });
+      detailEl.textContent = detail;
+
+      const gap = n <= 16 ? 6 : n <= 40 ? 3 : 1;
+      track.style.setProperty("--gap", gap + "px");
+      const width = track.clientWidth || 600;
+      const nodes = clips.map((len, i) => {
+        const clip = document.createElement("div");
+        clip.className = "clip" + (i === n - 1 && n > 1 ? " last" : "");
+        clip.style.flexGrow = String(len);
+        const label = document.createElement("span");
+        label.dir = rtl ? "rtl" : "ltr";
+        label.textContent = (mode === "fast" && i < n - 1 ? `≈${Math.round(len)}` : num(len)) + " " + unit;
+        clip.append(label);
+        if ((width * len) / total < 56) clip.classList.add("tiny");
+        return clip;
+      });
+      track.replaceChildren(...nodes);
+
+      if (!animate || still()) {
+        nodes.slice(0, -1).forEach((c) => c.classList.add("cut"));
+        blade.classList.remove("run");
+        return;
+      }
+      const duration = Math.min(1500, 380 + n * 70);
+      blade.classList.remove("run");
+      blade.style.transition = "none";
+      blade.style.left = "0px";
+      void blade.offsetWidth;
+      blade.style.transition = "";
+      blade.style.setProperty("--sweep", duration + "ms");
+      blade.classList.add("run");
+      blade.style.left = width + "px";
+      // One light tick per cut. With many clips the ticks are spread evenly and capped at twelve,
+      // so the buzz stays pleasant on every platform and mode instead of dropping out or drumming.
+      const cuts = n - 1;
+      const wanted = Math.min(cuts, 12);
+      const ticks = new Set(Array.from({ length: wanted }, (_, k) => Math.round(((k + 1) * cuts) / wanted) - 1));
+      let at = 0;
+      clips.slice(0, -1).forEach((len, i) => {
+        at += len;
+        timers.push(
+          setTimeout(() => {
+            nodes[i].classList.add("cut");
+            if (ticks.has(i)) buzz(6);
+          }, (duration * at) / total),
+        );
+      });
+      timers.push(setTimeout(() => blade.classList.remove("run"), duration + 60));
+    };
+
+    const announce = () => {
+      if (live) live.textContent = `${countEl.textContent} ${wordEl.textContent}. ${detailEl.textContent}`;
+    };
+
+    const choose = (group, chosen) =>
+      group.forEach((el) => {
+        const on = el === chosen;
+        el.setAttribute("aria-checked", String(on));
+        el.tabIndex = on ? 0 : -1;
+      });
+    const arrows = (group, pick) => (e) => {
+      const keys = rtl ? { ArrowLeft: 1, ArrowRight: -1 } : { ArrowLeft: -1, ArrowRight: 1 };
+      const step = keys[e.key] || (e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0);
+      if (!step) return;
+      e.preventDefault();
+      const i = group.indexOf(e.currentTarget);
+      const next = group[(i + step + group.length) % group.length];
+      next.focus();
+      pick(next);
+    };
+
+    const pickPlatform = (p) => {
+      platform = p;
+      choose(plats, p);
+      customRow.hidden = p.dataset.sec !== "custom";
+      render(true);
+      announce();
+      buzz(8);
+    };
+    const pickMode = (m) => {
+      mode = m.dataset.mode;
+      choose(modes, m);
+      hintEl.textContent = m.dataset.hint;
+      render(true);
+      announce();
+      buzz(8);
+    };
+    choose(plats, platform);
+    choose(
+      modes,
+      modes.find((m) => m.getAttribute("aria-checked") === "true"),
+    );
+    plats.forEach((p) => {
+      p.addEventListener("click", () => pickPlatform(p));
+      p.addEventListener("keydown", arrows(plats, pickPlatform));
+    });
+    modes.forEach((m) => {
+      m.addEventListener("click", () => pickMode(m));
+      m.addEventListener("keydown", arrows(modes, pickMode));
+    });
+    [videoLen, customSec].forEach((input) => {
+      input.addEventListener("input", () => render(false));
+      input.addEventListener("change", () => {
+        render(true);
+        announce();
+      });
+    });
+    addEventListener("resize", () => render(false));
+
+    // Cut once when the demo first comes into view.
+    render(false);
+    let played = false;
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (played || !entries.some((en) => en.isIntersecting)) return;
+          played = true;
+          io.disconnect();
+          render(true);
+        },
+        { threshold: 0.45 },
+      );
+      io.observe(track);
+    }
+  }
+}

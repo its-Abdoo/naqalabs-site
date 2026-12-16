@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" dir="{{dir}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{title}}</title>
+{{search}}
+<meta name="description" content="{{description}}">
+{{csp}}
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#060a16">
+<meta name="color-scheme" content="dark">
+{{seo}}
+<link rel="icon" href="{{asset:favicon.svg}}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{asset:img/apple-touch-icon.png}}">
+<link rel="preload" href="{{asset:fonts/readex-pro.woff2}}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{asset:css/naqa-glass.css}}">
+<link rel="stylesheet" href="{{asset:css/site.css}}">
+<script src="{{asset:js/prefs.js}}"></script>
+<script src="{{asset:js/site.js}}" defer></script>
+{{speculation}}
+</head>
+<body data-page="{{key}}" data-copied="{{s:copied}}" data-other-lang="{{other_lang}}" data-other-href="{{other_href}}" data-hint="{{s:lang_hint}}" data-hint-go="{{s:lang_hint_go}}">
+<a class="skip" href="#main">{{s:skip}}</a>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+{{progress}}
+<header class="topbar float ring">
+  <a class="logo" href="{{link:home}}" aria-label="{{s:logo_label}}" dir="ltr">Naqa<span class="cut"></span><b>Labs</b></a>
+  <nav class="links" aria-label="{{s:nav_label}}">
+    <span class="pill" aria-hidden="true"></span>
+{{nav_links}}
+  </nav>
+  <div class="top-actions">
+    <a class="lang-link" href="{{other_href}}" hreflang="{{other_lang}}" lang="{{other_lang}}" data-lang="{{other_lang}}">{{s:other_lang_name}}</a>
+    <button class="icon-btn" type="button" data-open-options aria-haspopup="dialog" aria-expanded="false" aria-controls="options" aria-label="{{s:options}}">{{icon:sliders}}</button>
+  </div>
+</header>
+
+<div class="mobile-top">
+  <a class="logo" href="{{link:home}}" aria-label="{{s:logo_label}}" dir="ltr">Naqa<span class="cut"></span><b>Labs</b></a>
+  <a class="lang-link float ring" href="{{other_href}}" hreflang="{{other_lang}}" lang="{{other_lang}}" data-lang="{{other_lang}}" aria-label="{{s:other_lang_name}}">{{s:other_lang_short}}</a>
+</div>
+
+<main id="main">
+{{content}}
+</main>
+
+<footer class="wrap">
+  <div class="foot glass">
+    <div>
+      <a class="logo" href="{{link:home}}" aria-label="{{s:logo_label}}" dir="ltr">Naqa<span class="cut"></span><b>Labs</b></a>
+      <p>{{s:footer_tagline}}</p>
+      <div class="clean">
+        <span class="chip green">{{icon:ban}}{{s:clean_ads}}</span>
+        <span class="chip">{{icon:shield}}{{s:clean_tracking}}</span>
+        <span class="chip violet">{{icon:lock}}{{s:clean_cookies}}</span>
+      </div>
+    </div>
+    <nav aria-label="Naqa Labs">
+      <b>Naqa Labs</b>
+      <a href="{{link:home}}">{{s:page_home}}</a>
+      <a href="{{link:about}}">{{s:page_about}}</a>
+      <a href="{{link:support}}">{{s:page_support}}</a>
+      <a href="{{link:privacy}}">{{s:page_privacy}}</a>
+    </nav>
+    <nav aria-label="CutFlow">
+      <b>CutFlow</b>
+      <a href="{{link:cutflow}}">{{s:foot_cutflow}}</a>
+      <a href="{{link:cutflow-privacy}}">{{s:foot_cutflow_privacy}}</a>
+      <a href="{{link:cutflow-terms}}">{{s:foot_cutflow_terms}}</a>
+    </nav>
+    <nav aria-label="{{s:contact}}">
+      <b>{{s:contact}}</b>
+      <a href="mailto:hello@naqalabs.com"><bdi>hello@naqalabs.com</bdi></a>
+      <a href="mailto:support@naqalabs.com"><bdi>support@naqalabs.com</bdi></a>
+    </nav>
+  </div>
+  <p class="copy-line">{{s:rights}}</p>
+</footer>
+
+<nav class="tabbar float ring" aria-label="{{s:nav_label}}">
+  <span class="pill" aria-hidden="true"></span>
+{{tabs}}
+  <button type="button" data-open-options aria-haspopup="dialog" aria-expanded="false" aria-controls="options">{{icon:sliders}}<span>{{s:options}}</span></button>
+</nav>
+
+<div class="sheet-wrap" id="options" hidden>
+  <div class="scrim" data-close></div>
+  <div class="sheet float ring" role="dialog" aria-modal="true" aria-labelledby="options-title" tabindex="-1">
+    <div class="handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="options-title">{{s:options}}</h2>
+      <button class="icon-btn" type="button" data-close aria-label="{{s:close}}">{{icon:x}}</button>
+    </div>
+    <div class="opt-group">
+      <p>{{s:language}}</p>
+      <div class="seg">
+{{lang_seg}}
+      </div>
+    </div>
+    <div class="opt-group">
+      <p>{{s:display}}</p>
+      <div class="opt">
+        <span class="opt-icon">{{icon:sparkles}}</span>
+        <div><b id="motion-label">{{s:motion_title}}</b><span>{{s:motion_body}}</span></div>
+        <button class="switch" type="button" role="switch" aria-checked="true" aria-labelledby="motion-label" data-pref="motion"></button>
+      </div>
+      <div class="opt">
+        <span class="opt-icon">{{icon:layers}}</span>
+        <div><b id="glass-label">{{s:glass_title}}</b><span>{{s:glass_body}}</span></div>
+        <button class="switch" type="button" role="switch" aria-checked="false" aria-labelledby="glass-label" data-pref="glass"></button>
+      </div>
+    </div>
+    <div class="opt-group">
+      <p>{{s:pages}}</p>
+      <nav aria-label="{{s:pages}}">
+{{sheet_links}}
+      </nav>
+    </div>
+    <div class="opt-group">
+      <p>{{s:contact}}</p>
+      <div class="opt">
+        <span class="opt-icon">{{icon:mail}}</span>
+        <div><b><bdi>hello@naqalabs.com</bdi></b><span>{{s:contact_body}}</span></div>
+        <button class="icon-btn copy" type="button" data-copy="hello@naqalabs.com" aria-label="{{s:copy}}">{{icon:copy}}{{icon:check}}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast float ring" role="status" aria-live="polite"></div>
+{{sprite}}
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!--
+title: CutFlow · Split long videos into story clips
+description: CutFlow is an Android app that splits long videos into back-to-back clips sized for WhatsApp, Instagram, Snapchat and Facebook stories, at original quality in Fast mode and very close to the original in Precise mode, on your phone, with no ads and no internet.
+-->
+<section class="wrap app-hero enter">
+  <img class="app-icon" src="{{asset:img/cutflow-icon.png}}" alt="CutFlow icon" width="132" height="132">
+  {{wm:Cut|Flow}}
+  <h1>Split long videos into story clips</h1>
+  <p class="lead">Pick a long video and where you'll post it, and CutFlow splits it into back-to-back clips of the right length for every story. Right on your phone, with nothing uploaded. Quality is original in Fast mode and very close to the original in Precise mode.</p>
+  <div class="chips">
+    <span class="chip">{{icon:gem}}Original quality in Fast</span>
+    <span class="chip">{{icon:crosshair}}Very close to the original in Precise</span>
+    <span class="chip violet">{{icon:zap}}Very fast</span>
+    <span class="chip green">{{icon:wifi-off}}Works offline</span>
+    <span class="chip gold">{{icon:ban}}No ads</span>
+  </div>
+  <div class="actions">
+    <span class="btn off">{{icon:timer}}Coming soon to Google Play</span>
+    <a class="btn ghost magnet" href="#demo">Try the split {{icon:arrow-down}}</a>
+  </div>
+</section>
+
+<section class="wrap band" id="demo">
+  <div class="head rise">
+    <h2>See the result before you cut</h2>
+    <p class="lead">Choose a platform, a video length and a cutting mode to see how many clips you'll get, and how long each one is.</p>
+  </div>
+  <div class="demo glass rise" id="split-demo"
+    data-unit="s"
+    data-words='{"one":"clip","other":"clips"}'
+    data-even="Every clip is exactly {s} s."
+    data-precise="Every clip is exactly {s} s; the last one is {last} s."
+    data-single="One clip: the whole video."
+    data-fast="Roughly {min} to {max} s each, set by keyframes; the last one is {last} s.">
+    <div class="demo-controls">
+      <div class="field">
+        <span id="plat-label">Where will you post?</span>
+        <div class="plats" role="radiogroup" aria-labelledby="plat-label">
+          <button class="plat" type="button" role="radio" aria-checked="true" data-sec="90">WhatsApp <small>90 s</small></button>
+          <button class="plat" type="button" role="radio" aria-checked="false" data-sec="60">Instagram <small>60 s</small></button>
+          <button class="plat" type="button" role="radio" aria-checked="false" data-sec="60">Snapchat <small>60 s</small></button>
+          <button class="plat" type="button" role="radio" aria-checked="false" data-sec="60">Facebook <small>60 s</small></button>
+          <button class="plat" type="button" role="radio" aria-checked="false" data-sec="custom">Custom</button>
+        </div>
+        <div class="range" id="custom-row" hidden>
+          <label for="custom-sec">Clip length</label>
+          <input type="range" id="custom-sec" min="5" max="180" step="1" value="30">
+          <output for="custom-sec" id="custom-out">30 s</output>
+        </div>
+      </div>
+      <div class="field">
+        <label for="video-len">Video length</label>
+        <div class="range">
+          <input type="range" id="video-len" min="30" max="1200" step="5" value="450">
+          <output for="video-len" id="video-out">7:30</output>
+        </div>
+        <span id="mode-label">Cutting mode</span>
+        <div class="seg" role="radiogroup" aria-labelledby="mode-label">
+          <button type="button" role="radio" aria-checked="true" data-mode="precise" data-hint="Every clip exactly the same length, at quality very close to the original. Takes longer.">Precise</button>
+          <button type="button" role="radio" aria-checked="false" data-mode="fast" data-hint="Instant and at original quality, but lengths vary with the keyframe positions.">Fast</button>
+        </div>
+        <p class="note" id="mode-hint">Every clip exactly the same length, at quality very close to the original. Takes longer.</p>
+      </div>
+    </div>
+    <div class="timeline">
+      <div class="track-wrap">
+        <span class="blade" aria-hidden="true">{{icon:scissors}}</span>
+        <div class="track" id="track" aria-hidden="true"></div>
+      </div>
+      <div class="ticks" aria-hidden="true"><span>0:00</span><span id="end-time">7:30</span></div>
+      <div class="readout"><b id="count">5</b><span id="count-word">clips</span><span class="muted" id="detail">Every clip is exactly 90 s.</span></div>
+      <p class="sr-only" id="demo-live" aria-live="polite"></p>
+      <p class="note">An illustration. In the app, the clips are worked out from your own video and listed before you cut.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap band" id="features">
+  <div class="head rise">
+    <h2>Everything you need for back-to-back stories</h2>
+    <p class="lead">A few well-made tools, enough to turn any long video into a tidy series of stories.</p>
+  </div>
+  <div class="grid g3">
+    <article class="feature glass lit tilt rise">
+      <span class="badge-icon">{{icon:crosshair}}</span>
+      <h3>Precise cutting</h3>
+      <p>Every clip is exactly the same length; only the last may be shorter. Each clip is re-encoded at a bitrate close to the original, so the quality stays very close to it.</p>
+    </article>
+    <article class="feature glass lit tilt rise">
+      <span class="badge-icon">{{icon:zap}}</span>
+      <h3>Fast cutting</h3>
+      <p>Copies the data as it is, with no re-encoding, so it's almost instant and keeps the full original quality. Lengths vary a little with the keyframe positions.</p>
+    </article>
+    <article class="feature glass lit tilt rise">
+      <span class="badge-icon">{{icon:eye}}</span>
+      <h3>Transition preview</h3>
+      <p>In precise mode, tap the scissors between two clips to watch the cut before you start, so you never spend storage on a result you don't want.</p>
+    </article>
+    <article class="feature glass lit tilt rise">
+      <span class="badge-icon">{{icon:timer}}</span>
+      <h3>Works in the background</h3>
+      <p>Leave the app and get on with your day. Progress shows in a notification, which tells you when the clips are ready or if something went wrong.</p>
+    </article>
+    <article class="feature glass lit tilt rise">
+      <span class="badge-icon">{{icon:folder}}</span>
+      <h3>Tidy in your gallery</h3>
+      <p>Each video gets its own folder in Movies/CutFlow, with clips numbered in order. Download moves them back to the top of your gallery, with no duplicates.</p>
+    </article>
+    <article class="feature glass lit tilt rise">
+      <span class="badge-icon">{{icon:languages}}</span>
+      <h3>Arabic and English</h3>
+      <p>A complete right-to-left Arabic interface, and English with one tap in Settings.</p>
+    </article>
+  </div>
+</section>
+
+<section class="wrap band" id="how">
+  <div class="head rise">
+    <h2>How it works</h2>
+  </div>
+  <div class="steps">
+    <article class="step glass lit rise">
+      <span class="num">1</span>
+      <h3>Pick a long video</h3>
+      <p class="muted">From your gallery, or share it to CutFlow from any app.</p>
+    </article>
+    <article class="step glass lit rise">
+      <span class="num">2</span>
+      <h3>Choose a platform</h3>
+      <p class="muted">Each clip is set to that platform's story limit: 90 seconds for WhatsApp, 60 for Instagram, Snapchat and Facebook, or any length from 5 to 180 seconds.</p>
+    </article>
+    <article class="step glass lit rise">
+      <span class="num">3</span>
+      <h3>Review the cuts, then cut</h3>
+      <p class="muted">Watch each cut point first; the clips land in your gallery in order.</p>
+    </article>
+  </div>
+</section>
+
+<section class="wrap band" id="plans">
+  <div class="head rise">
+    <h2>Free every day, or Pro for life</h2>
+    <p class="lead">The free plan has every feature. Pro lifts the daily limit with one payment, no subscription.</p>
+  </div>
+  <div class="plans">
+    <article class="plan glass rise">
+      <h3>Free</h3>
+      <ul>
+        <li>{{icon:check-circle}}Two videos a day, with every feature</li>
+        <li>{{icon:check-circle}}Precise and fast cutting, and transition previews</li>
+        <li>{{icon:check-circle}}No ads and no watermark</li>
+        <li>{{icon:check-circle}}The limit renews at the start of each day</li>
+      </ul>
+    </article>
+    <article class="plan pro glass rise" id="pro-card">
+      <div class="fall" aria-hidden="true"><canvas></canvas></div>
+      {{wmpro}}
+      <h3>CutFlow Pro</h3>
+      <p class="muted">Pay once. Yours for life.</p>
+      <ul>
+        <li>{{icon:check-circle}}Cut as many videos as you like, every day</li>
+        <li>{{icon:check-circle}}One payment. No subscription, no renewal</li>
+        <li>{{icon:check-circle}}Comes back on any Android phone with the same Google account</li>
+      </ul>
+      <p class="fine">The free plan has every feature and no ads. Pro only lifts the daily limit.</p>
+      <p class="price">The price shows in the app, in your local currency, through Google Play, before you pay.</p>
+      <p class="fine">“Lifetime”: one payment with no subscription or renewal. Pro stays active on the Google account you paid with for as long as CutFlow is available on Google Play. We don't commit to future updates or features. <a href="{{link:cutflow-terms}}#pro">Details in the terms of use</a></p>
+      <p class="note">Tap the card to see the Pro celebration.</p>
+    </article>
+  </div>
+</section>
+
+<section class="wrap band" id="faq">
+  <div class="head rise">
+    <h2>Questions</h2>
+  </div>
+  <div class="faq">
+    <details class="q glass" name="faq">
+      <summary>Does CutFlow upload my videos?{{icon:chevron}}</summary>
+      <div><p>No. All the processing happens on your phone, and the app doesn't even ask for internet access, so it can't send anything.</p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>Do the clips lose quality?{{icon:chevron}}</summary>
+      <div><p>Fast cutting keeps the original quality exactly, because the data is copied without re-encoding. Precise cutting re-encodes the clips at a bitrate close to the original, so the quality stays very close to it.</p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>What's the difference between precise and fast?{{icon:chevron}}</summary>
+      <div><p>Precise gives exactly equal clips, but takes longer. Fast is almost instant and keeps the original quality, but a clip can only start on a keyframe, so lengths vary a little. If the keyframes are far apart, as in screen recordings, the app tells you before you start.</p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>Where do I find my clips?{{icon:chevron}}</summary>
+      <div><p>In your gallery, in Movies/CutFlow, with one folder per video. They're also in the app's My clips tab, where you can play, share and delete them.</p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>What happens when the free videos run out?{{icon:chevron}}</summary>
+      <div><p>Only different videos count. You can cut a video again that you already cut today without it counting twice, and a video you didn't save a clip from doesn't count at all. A new video after the limit waits until the next day, when the limit renews in full. You can also buy Pro once to cut with no daily limit.</p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>I bought Pro and changed phones. Do I pay again?{{icon:chevron}}</summary>
+      <div><p>No. Install CutFlow on the new phone with the same Google account and Pro comes back by itself, or through Restore purchase in the app. The purchase belongs to the Google account you paid with, so it won't appear on another account.</p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>What does “lifetime” mean for Pro?{{icon:chevron}}</summary>
+      <div><p>“Lifetime” means one payment with no subscription or renewal. Pro stays active on the Google account you paid with for as long as CutFlow is available on Google Play. It isn't a commitment to future updates or features, and it doesn't mean everything we build later will be included in Pro. The details are in the <a href="{{link:cutflow-terms}}#pro">terms of use</a>.</p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>Does Pro include your other apps?{{icon:chevron}}</summary>
+      <div><p>No. Pro is for CutFlow only. Each Naqa Labs app has its own purchase, if it has one, and we'll make that clear in each app.</p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>Why can't I buy?{{icon:chevron}}</summary>
+      <div><p>Purchases go through Google Play, so they work when you install CutFlow from it on a phone with Google services. If you installed it from another source, only the free plan is available.</p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>How do I get a refund?{{icon:chevron}}</summary>
+      <div><p>Payments follow Google Play's refund policy; you can ask for a refund from your order history in Google Play. If it's granted, the app returns to the free plan. <a href="https://support.google.com/googleplay/answer/2479637?hl=en">Google Play refund policy</a></p></div>
+    </details>
+    <details class="q glass" name="faq">
+      <summary>Will CutFlow work on my phone?{{icon:chevron}}</summary>
+      <div><p>It works on phones running Android 10 or later.</p></div>
+    </details>
+  </div>
+</section>
+
+<section class="wrap band">
+  <div class="contact glass lit rise">
+    <div>
+      <h2>Privacy first</h2>
+      <p class="muted">CutFlow collects no data and needs no account. Read the details in plain words.</p>
+    </div>
+    <div class="actions">
+      <a class="btn magnet" href="{{link:cutflow-privacy}}">{{icon:shield}}Privacy policy</a>
+      <a class="btn ghost magnet" href="{{link:cutflow-terms}}">{{icon:file}}Terms of use</a>
+    </div>
+  </div>
+  <p class="note tm">WhatsApp, Instagram, Snapchat and Facebook are trademarks of their owners and are named only to describe story lengths. CutFlow is not affiliated with or endorsed by them.</p>
+</section>
