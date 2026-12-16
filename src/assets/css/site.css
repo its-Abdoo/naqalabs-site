@@ -91,6 +91,14 @@ p {
   font-size: 0.88rem;
 }
 
+/* Terms inside a plan card (what "lifetime" means): small, but as readable as body text, never faint print. */
+.plan .fine {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
 :where(svg.i) {
   width: 24px;
   height: 24px;
