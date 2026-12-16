@@ -405,6 +405,91 @@
     });
   }
 
+  /* ---------- The Naqa Labs signature on the logo ---------- */
+
+  /*
+   * Full play once per visit (the first page you open), then every 20 seconds a lighter pass: only the
+   * white beam runs along the cut, so the name never moves while people read. Hovering the logo
+   * replays the beam. Paused when the tab is hidden; still when motion is off.
+   */
+  const logos = $$(".topbar .logo, .mobile-top .logo");
+  const letters = (logo) => {
+    if (!logo.dataset.sig) {
+      logo.dataset.sig = "1";
+      const wrap = (node) => {
+        const frag = document.createDocumentFragment();
+        for (const ch of node.textContent) {
+          const span = document.createElement("span");
+          span.className = "sig";
+          span.setAttribute("aria-hidden", "true");
+          span.textContent = ch;
+          frag.append(span);
+        }
+        node.replaceWith(frag);
+      };
+      // Every letter becomes a direct child of the logo, so the logo's one gradient paints through all of them.
+      const b = $("b", logo);
+      if (b) b.replaceWith(...b.childNodes);
+      [...logo.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).forEach(wrap);
+    }
+    const cut = $(".cut", logo);
+    const all = $$(".sig", logo);
+    if (!logo.dataset.measured && all.length) {
+      logo.dataset.measured = "1";
+      const x0 = all[0].offsetLeft;
+      const width = all[all.length - 1].offsetLeft + all[all.length - 1].offsetWidth - x0;
+      logo.style.setProperty("--lw", width * 3 + "px");
+      all.forEach((el) => el.style.setProperty("--x", el.offsetLeft - x0 + "px"));
+    }
+    const at = all.indexOf(all.find((el) => cut.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
+    return { cut, before: all.slice(0, at), after: all.slice(at) };
+  };
+  const beam = (logo) => {
+    const cut = $(".cut", logo);
+    if (!cut) return;
+    cut.classList.remove("beam");
+    void cut.offsetWidth;
+    cut.classList.add("beam");
+  };
+  const signature = (logo) => {
+    const { cut, before, after } = letters(logo);
+    if (!cut.animate) return beam(logo);
+    const fly = (el, from, delay) =>
+      el.animate(
+        [
+          { transform: `translateX(${from}px)`, opacity: 0, filter: "blur(3px)" },
+          { transform: "translateX(0)", opacity: 1, filter: "blur(0)", offset: 0.82 },
+          { transform: `translateX(${from > 0 ? -2 : 2}px)`, offset: 0.9 },
+          { transform: "translateX(0)" },
+        ],
+        { duration: 520, delay, easing: "cubic-bezier(0.3, 0.7, 0.3, 1)", fill: "backwards" },
+      );
+    // Latin, so always left to right: "Naqa" from the left, "Labs" from the right, the nearest letters first.
+    [...before].reverse().forEach((el, i) => fly(el, -46 - i * 6, i * 70));
+    after.forEach((el, i) => fly(el, 46 + i * 6, i * 70));
+    cut.animate([{ opacity: 0 }, { opacity: 0, offset: 0.7 }, { opacity: 1 }], { duration: 560, fill: "backwards" });
+    setTimeout(() => beam(logo), 470);
+  };
+  const measureAll = () =>
+    logos.forEach((logo) => {
+      delete logo.dataset.measured;
+      letters(logo);
+    });
+  measureAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureAll);
+  addEventListener("resize", measureAll);
+  if (logos.length && !still()) {
+    const first = !session.get("naqa.sig");
+    session.set("naqa.sig", "1");
+    logos.forEach((logo) => {
+      if (first) setTimeout(() => !still() && signature(logo), 350);
+      logo.addEventListener("mouseenter", () => !still() && beam(logo));
+    });
+    setInterval(() => {
+      if (!document.hidden && !still()) logos.forEach(beam);
+    }, 20000);
+  }
+
   /* ---------- Pro card: a slow fall of gold foil, inside the card ---------- */
 
   /*

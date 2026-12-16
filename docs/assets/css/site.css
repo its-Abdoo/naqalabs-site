@@ -175,6 +175,7 @@ p {
 }
 
 .logo .cut {
+  position: relative;
   display: inline-block;
   width: 3px;
   height: 1.05em;
@@ -2173,4 +2174,84 @@ details.q[open]::details-content {
 
 .lost-en h2 {
   font-size: 1.4rem;
+}
+
+/* ---------- The Naqa Labs signature ---------- */
+/*
+ * The brand's own motion, shared by every app: the letters of "Naqa" come in from the start side and
+ * those of "Labs" from the end side, one after another, and meet at the cut; at the impact a white beam
+ * flashes along the cut's 22 degree slant. The letters are wrapped in spans by site.js.
+ */
+/*
+ * A transformed letter is not painted through its parent's text-clipped background, so once the
+ * letters are wrapped each one paints its own slice of the same gradient: --x is its offset in the
+ * name, --lw the gradient's width, and --shift moves the colours exactly as the logo's flow did.
+ */
+@property --shift {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.logo[data-sig] {
+  gap: 0;
+  background: none;
+  animation: sig-flow 9s linear infinite;
+}
+
+.logo[data-sig] .sig {
+  background: var(--flow);
+  background-size: var(--lw, 300px) 100%;
+  background-position: calc(var(--shift) - var(--x, 0px)) 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes sig-flow {
+  to { --shift: calc(var(--lw, 300px) * -1); }
+}
+
+.logo[data-sig] .cut {
+  margin-inline: 6px;
+}
+
+.logo .sig {
+  display: inline-block;
+}
+
+.logo .cut::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 3.2em;
+  border-radius: 2px;
+  background: linear-gradient(180deg, transparent, #fff 35%, #fff 65%, transparent);
+  box-shadow: 0 0 12px 2px rgb(255 255 255 / 0.75), 0 0 26px 6px rgb(70 211 255 / 0.45);
+  opacity: 0;
+  translate: -50% -50%;
+  scale: 1 0.2;
+  pointer-events: none;
+}
+
+.logo .cut.beam::after {
+  animation: beam 620ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.logo .cut.beam {
+  animation: cut-hit 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes beam {
+  0% { opacity: 0; scale: 1 0.2; }
+  18% { opacity: 1; scale: 1.4 1; }
+  100% { opacity: 0; scale: 0.6 1.25; }
+}
+
+@keyframes cut-hit {
+  0% { scale: 1 0.3; opacity: 0.4; }
+  25% { scale: 1.6 1.2; opacity: 1; box-shadow: 0 0 18px rgb(255 255 255 / 0.95); }
+  100% { scale: 1; }
 }
