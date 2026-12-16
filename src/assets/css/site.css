@@ -161,16 +161,17 @@ p {
   font-size: 1.12rem;
   text-decoration: none;
   direction: ltr;
-}
-
-.logo b {
-  font-weight: 600;
+  /* One gradient flows through "Naqa" and "Labs" together, as in the spread wordmark. */
   background: var(--flow);
   background-size: 300% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   animation: flow 9s linear infinite;
+}
+
+.logo b {
+  font-weight: 600;
 }
 
 .logo .cut {
@@ -1841,13 +1842,20 @@ details.q[open]::details-content {
 }
 
 /* Confetti canvas */
-.confetti {
-  position: fixed;
+/* The Pro card's falling foil: clipped to the card, behind its text, never in the way of a tap. */
+.fall {
+  position: absolute;
   inset: 0;
-  z-index: 90;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.fall canvas {
+  display: block;
   width: 100%;
   height: 100%;
-  pointer-events: none;
 }
 
 /* ---------- Additions: page heads, support, Naqa Glass showcase, 404 ---------- */

@@ -1,6 +1,6 @@
 /*
  * naqalabs.com interactions: the options sheet, the sliding navigation pill, light and tilt on glass,
- * the wordmark cut, copying addresses, the language tip, the CutFlow split demo and the Pro confetti.
+ * the wordmark cut, copying addresses, the language tip, the CutFlow split demo and the Pro card's falling foil.
  * No trackers and no network requests. Preferences stay in this browser.
  */
 {
@@ -405,80 +405,159 @@
     });
   }
 
-  /* ---------- Confetti: the Pro celebration, as in the app ---------- */
+  /* ---------- Pro card: a slow fall of gold foil, inside the card ---------- */
 
-  const confetti = (x, y, gold) => {
-    if (still()) return;
-    const canvas = document.createElement("canvas");
-    canvas.className = "confetti";
-    canvas.setAttribute("aria-hidden", "true");
-    body.append(canvas);
-    const ratio = Math.min(2, window.devicePixelRatio || 1);
-    const W = innerWidth;
-    const H = innerHeight;
-    canvas.width = W * ratio;
-    canvas.height = H * ratio;
+  /*
+   * Ambient and continuous: a few dozen flakes of foil fall under gravity with a little air drag,
+   * sway, spin and flip. The canvas is clipped to the card and sits behind its text, so nothing leaves
+   * the card and the words stay readable. It runs only while the card is on screen and the tab is
+   * visible, and with motion off it draws one still frame. A tap sends a short, denser shower.
+   */
+  const pro = $("#pro-card");
+  const fallBox = pro && $(".fall", pro);
+  if (fallBox) {
+    const canvas = $("canvas", fallBox);
     const ctx = canvas.getContext("2d");
-    ctx.scale(ratio, ratio);
-    const colors = gold
-      ? ["#ffd66e", "#ffb45c", "#ff8a7a", "#ff7eb3", "#e3a2ff", "#fff3d6"]
-      : ["#46d3ff", "#9b7bff", "#b4f1ff", "#ffffff", "#5be3a5"];
-    const parts = Array.from({ length: 150 }, () => {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = 420 + Math.random() * 760;
-      return {
-        x,
-        y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 380,
-        w: 6 + Math.random() * 7,
-        h: 3 + Math.random() * 5,
-        r: Math.random() * 6.28,
-        vr: (Math.random() - 0.5) * 14,
-        c: colors[(Math.random() * colors.length) | 0],
-        life: 2.1 + Math.random() * 0.9,
-      };
+    const colors = ["#ffd66e", "#ffb45c", "#ff8a7a", "#ff7eb3", "#e3a2ff", "#fff3d6"];
+    const depths = [0.55, 0.8, 1];
+    // A soft round glow per colour, drawn once and reused around the nearest flakes.
+    const glows = colors.map((c) => {
+      const sprite = document.createElement("canvas");
+      sprite.width = sprite.height = 48;
+      const g = sprite.getContext("2d");
+      const ring = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+      ring.addColorStop(0, c + "aa");
+      ring.addColorStop(1, c + "00");
+      g.fillStyle = ring;
+      g.fillRect(0, 0, 48, 48);
+      return sprite;
     });
-    let last = performance.now();
-    let t = 0;
-    const step = (now) => {
-      const dt = Math.min(0.033, (now - last) / 1000);
-      last = now;
-      t += dt;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    let W = 1;
+    let H = 1;
+    let flakes = [];
+    let raf = 0;
+    let last = 0;
+    let onScreen = false;
+
+    // fresh: start above the top edge. shower: a tap's burst, faster and removed once it has fallen.
+    const flake = (fresh, shower) => {
+      const z = depths[(Math.random() * depths.length) | 0];
+      const w = rnd(5, 9) * z + 2;
+      return {
+        z,
+        w,
+        h: w * rnd(1.5, 2.3),
+        x0: rnd(0, W),
+        y: fresh ? rnd(shower ? -H * 0.3 : -H * 0.12, -6) : rnd(0, H),
+        vy: rnd(4, 20) * z,
+        top: rnd(36, 74) * z * (shower ? 1.9 : 1),
+        sway: rnd(6, 20) * z,
+        swayRate: rnd(0.5, 1.2),
+        phase: rnd(0, 6.283),
+        rot: rnd(0, 6.283),
+        spin: rnd(-1.5, 1.5),
+        flip: rnd(0, 6.283),
+        flipRate: rnd(1.4, 3.2),
+        ci: (Math.random() * colors.length) | 0,
+        shower: !!shower,
+      };
+    };
+
+    const draw = () => {
       ctx.clearRect(0, 0, W, H);
-      let alive = 0;
-      for (const p of parts) {
-        if (t > p.life) continue;
-        alive++;
-        p.vx -= p.vx * 2.4 * dt;
-        p.vy -= p.vy * 2.4 * dt;
-        p.vy += 1300 * dt;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.r += p.vr * dt;
+      ctx.globalCompositeOperation = "lighter";
+      for (const f of flakes) {
+        // Fade in just under the top edge and out above the bottom edge, so flakes never pop.
+        const edge = Math.min(1, Math.max(0, f.y) / (H * 0.1)) * Math.min(1, Math.max(0, H - f.y) / (H * 0.18));
+        if (edge <= 0) continue;
+        const face = Math.abs(Math.cos(f.flip)); // 1: flat to the viewer, 0: on its edge
+        const alpha = edge * (0.4 + 0.6 * f.z) * (0.45 + 0.55 * face);
         ctx.save();
-        ctx.globalAlpha = Math.min(1, (p.life - t) / 0.5);
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.r);
-        ctx.scale(1, Math.cos(p.r * 1.7));
-        ctx.fillStyle = p.c;
-        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.translate(f.x0 + Math.sin(f.phase) * f.sway, f.y);
+        if (f.z === 1) {
+          // The glow of real foil catching light, round and unaffected by the flake's tumble.
+          const r = f.h * 1.2;
+          ctx.globalAlpha = alpha * 0.5;
+          ctx.drawImage(glows[f.ci], -r, -r, r * 2, r * 2);
+        }
+        ctx.rotate(f.rot);
+        ctx.scale(1, Math.max(0.12, face));
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = colors[f.ci];
+        ctx.fillRect(-f.w / 2, -f.h / 2, f.w, f.h);
+        ctx.globalAlpha = alpha * 0.5 * face;
+        ctx.fillStyle = "#fff"; // a glint along one edge
+        ctx.fillRect(-f.w / 2, -f.h / 2, f.w, Math.max(1, f.h * 0.22));
         ctx.restore();
       }
-      if (alive) requestAnimationFrame(step);
-      else canvas.remove();
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
     };
-    requestAnimationFrame(step);
-  };
-  const pro = $("#pro-card");
-  if (pro)
+
+    const fit = () => {
+      const box = fallBox.getBoundingClientRect();
+      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      W = Math.max(1, Math.round(box.width));
+      H = Math.max(1, Math.round(box.height));
+      canvas.width = W * ratio;
+      canvas.height = H * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      const count = Math.max(18, Math.min(40, Math.round((W * H) / 9000)));
+      flakes = Array.from({ length: count }, () => flake(false));
+      draw();
+    };
+
+    const frame = (now) => {
+      raf = 0;
+      const dt = Math.min(0.033, (now - last) / 1000);
+      last = now;
+      for (const f of flakes) {
+        f.vy += (f.top - f.vy) * Math.min(1, dt * 1.4); // gravity against drag: a gentle terminal speed
+        f.y += f.vy * dt;
+        f.phase += f.swayRate * dt;
+        f.rot += f.spin * dt;
+        f.flip += f.flipRate * dt;
+      }
+      flakes = flakes.filter((f) => !(f.shower && f.y > H + 12));
+      for (const f of flakes) if (f.y > H + 12) Object.assign(f, flake(true));
+      draw();
+      run();
+    };
+
+    const run = () => {
+      const go = onScreen && !document.hidden && !still();
+      if (go && !raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      } else if (!go && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(fallBox);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(
+        (entries) => {
+          onScreen = entries.some((en) => en.isIntersecting);
+          run();
+        },
+        { threshold: 0.05 },
+      ).observe(pro);
+    }
+    document.addEventListener("visibilitychange", run);
+    new MutationObserver(run).observe(d, { attributes: true, attributeFilter: ["data-motion"] });
+
     pro.addEventListener("click", (e) => {
       if (e.target.closest("a")) return;
-      confetti(e.clientX, e.clientY, true);
       const wm = $(".wm", pro);
       if (wm && !e.target.closest(".wm")) snip(wm);
+      if (!still() && flakes.length < 110) for (let i = 0; i < 34; i++) flakes.push(flake(true, true));
       buzz([12, 40, 18]);
     });
+  }
 
   /* ---------- The CutFlow split demo ---------- */
 
@@ -590,13 +669,18 @@
       blade.style.setProperty("--sweep", duration + "ms");
       blade.classList.add("run");
       blade.style.left = width + "px";
+      // One light tick per cut. With many clips the ticks are spread evenly and capped at twelve,
+      // so the buzz stays pleasant on every platform and mode instead of dropping out or drumming.
+      const cuts = n - 1;
+      const wanted = Math.min(cuts, 12);
+      const ticks = new Set(Array.from({ length: wanted }, (_, k) => Math.round(((k + 1) * cuts) / wanted) - 1));
       let at = 0;
       clips.slice(0, -1).forEach((len, i) => {
         at += len;
         timers.push(
           setTimeout(() => {
             nodes[i].classList.add("cut");
-            if (n <= 16) buzz(4);
+            if (ticks.has(i)) buzz(6);
           }, (duration * at) / total),
         );
       });
