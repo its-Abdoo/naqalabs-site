@@ -1117,10 +1117,14 @@ p {
 
 .name .big small {
   display: block;
-  margin-top: 14px;
-  font-size: 0.16em;
-  color: var(--text-3);
-  -webkit-text-fill-color: var(--text-3);
+  margin-top: 10px;
+  /* The Latin spelling is part of the name: large enough to read, spread like the wordmark, same flowing colours. */
+  font-size: clamp(1.5rem, 0.3em, 2.5rem);
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  padding-inline-start: 0.3em; /* balances the trailing letter-spacing so the word sits truly centred */
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 @media (max-width: 760px) {
