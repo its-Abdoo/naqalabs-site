@@ -479,16 +479,31 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureAll);
   addEventListener("resize", measureAll);
   if (logos.length && !still()) {
-    const first = !session.get("naqa.sig");
-    session.set("naqa.sig", "1");
-    logos.forEach((logo) => {
-      if (first) setTimeout(() => !still() && signature(logo), 350);
-      logo.addEventListener("mouseenter", () => !still() && beam(logo));
-    });
+    // Full signature when the site opens and every 60 seconds; in between, the beam alone every 20
+    // seconds. The full play replaces the beam at the minute, so nothing flashes twice in a row.
+    let lastFull = 0;
+    const full = () => {
+      lastFull = Date.now();
+      logos.forEach((logo) => signature(logo));
+    };
+    setTimeout(() => !still() && full(), 350);
+    logos.forEach((logo) => logo.addEventListener("mouseenter", () => !still() && beam(logo)));
+    let ticks = 0;
     setInterval(() => {
-      if (!document.hidden && !still()) logos.forEach(beam);
+      if (document.hidden || still()) return;
+      ticks++;
+      if (ticks % 3 === 0) full();
+      else logos.forEach(beam);
     }, 20000);
+    // Back on the tab after more than a minute away: play it now rather than wait.
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !still() && Date.now() - lastFull > 60000) {
+        ticks = 0;
+        full();
+      }
+    });
   }
+
 
   /* ---------- Pro card: a slow fall of gold foil, inside the card ---------- */
 
