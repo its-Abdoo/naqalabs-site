@@ -505,6 +505,65 @@
   }
 
 
+  /* ---------- Naqa Glass demo: the switch flips glass and solid by itself ---------- */
+
+  const glassDemo = $("[data-glass-demo]");
+  if (glassDemo) {
+    const sw = $(".demo-switch", glassDemo);
+    const state = $(".demo-state", glassDemo);
+    const word = $(".glass-word", glassDemo);
+    let manual = false;
+    let seen = false;
+    let timer = 0;
+    const set = (on) => {
+      glassDemo.classList.toggle("solid", !on);
+      sw.classList.toggle("on", on);
+      sw.setAttribute("aria-checked", String(on));
+      state.textContent = on ? sw.dataset.on : sw.dataset.off;
+    };
+    const isOn = () => sw.getAttribute("aria-checked") === "true";
+    const stop = () => {
+      clearInterval(timer);
+      timer = 0;
+    };
+    const run = () => {
+      stop();
+      if (manual || still() || !seen || document.hidden) return;
+      timer = setInterval(() => set(!isOn()), 3000);
+    };
+    sw.addEventListener("click", () => {
+      manual = true;
+      stop();
+      set(!isOn());
+      buzz(8);
+    });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        seen = entries.some((en) => en.isIntersecting);
+        if (!seen && !manual) set(true);
+        run();
+      }, { threshold: 0.3 }).observe(glassDemo);
+    }
+    document.addEventListener("visibilitychange", run);
+
+    // The glint on "Glass" follows the mouse, measured on the word itself.
+    let glintFrame = 0;
+    glassDemo.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" || still()) return;
+      cancelAnimationFrame(glintFrame);
+      glintFrame = requestAnimationFrame(() => {
+        const r = word.getBoundingClientRect();
+        word.style.setProperty("--gx", (((e.clientX - r.left) / r.width) * 100).toFixed(1) + "%");
+        word.style.setProperty("--gy", (((e.clientY - r.top) / r.height) * 100).toFixed(1) + "%");
+        word.style.setProperty("--glint", "1");
+      });
+    });
+    glassDemo.addEventListener("pointerleave", () => {
+      cancelAnimationFrame(glintFrame);
+      word.style.setProperty("--glint", "0");
+    });
+  }
+
   /* ---------- Pro card: a slow fall of gold foil, inside the card ---------- */
 
   /*
