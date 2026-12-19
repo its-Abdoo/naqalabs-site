@@ -629,13 +629,15 @@
     const lctx = loop && loop.getContext("2d");
     if (!lctx) return;
     const LOOP_PERIOD = 4.6;
-    const FAST = 5.6;
-    const HEART = 620; // ms, the same beat as the word's CSS animation
+    const FAST = 3.4;
+    const HEART = 1200; // ms, the same beat as the word's CSS animation
+    const word = $(".wm", mark);
     const mini = mark.classList.contains("pro-mini"); // the home bubble: no hover play
     const K = mini ? 0.173 : 0.326; // curve half-width, as a share of the canvas width
+    let beatStart = 0;
     const heart = (now) => {
-      const u = (now % HEART) / HEART;
-      return Math.exp(-(((u - 0.14) / 0.07) ** 2)) + 0.6 * Math.exp(-(((u - 0.42) / 0.08) ** 2));
+      const u = ((now - beatStart) % HEART) / HEART;
+      return 0.8 * Math.exp(-(((u - 0.16) / 0.08) ** 2)) + 0.45 * Math.exp(-(((u - 0.46) / 0.09) ** 2));
     };
     let LW = 1;
     let LH = 1;
@@ -731,6 +733,12 @@
     const heat = (on) => {
       hot = on;
       mark.classList.toggle("hot", on);
+      if (on && !mark.classList.contains("beat")) {
+        beatStart = performance.now(); // the glow keeps time with the word's CSS beat
+        mark.classList.add("beat");
+      }
+      else if (word && !still()) word.addEventListener("animationiteration", () => hot || mark.classList.remove("beat"), { once: true });
+      else mark.classList.remove("beat");
       if (still()) {
         energy = on ? 1 : 0;
         drawLoop();

@@ -602,6 +602,9 @@ p {
 
 .stage {
   --pw: min(300px, 74vw); /* the phone's width: the bubbles are placed from its edges */
+  --z: 1; /* the phone's zoom on very large or short screens */
+  --lap: calc(16px * var(--z)); /* how far each bubble rests over the phone's frame */
+  --out: 1; /* the reading direction, for the bubbles' hover nudge */
   position: relative;
   display: grid;
   place-items: center;
@@ -612,6 +615,7 @@ p {
   position: relative;
   isolation: isolate;
   width: var(--pw);
+  zoom: var(--z);
   aspect-ratio: 9 / 19.5;
   padding: 10px;
   border-radius: 46px;
@@ -830,22 +834,145 @@ p {
   color: transparent;
 }
 
-/* Each bubble overlaps the phone's edge a little, whatever the width of the column. */
+/* Each bubble rests a little over the phone's frame, never over its text, whatever the
+   width of the column or the phone's zoom. Pointer on one: it leans out a little. */
+:root[dir="rtl"] .stage {
+  --out: -1;
+}
+
+.bubble {
+  transition: transform 420ms var(--ease-pop);
+}
+
 .bubble.b1 {
-  top: 12%;
-  inset-inline-end: calc(50% + var(--pw) / 2 - 34px);
+  top: 27%;
+  inset-inline-end: calc(50% + var(--pw) * var(--z) / 2 - var(--lap));
 }
 
 .bubble.b2 {
-  bottom: 12%;
-  inset-inline-start: calc(50% + var(--pw) / 2 - 44px);
+  bottom: 14%;
+  inset-inline-start: calc(50% + var(--pw) * var(--z) / 2 - var(--lap));
   animation-duration: 8s;
 }
 
 .bubble.b3 {
-  top: 58%;
-  inset-inline-start: calc(50% + var(--pw) / 2 - 36px);
+  top: 52%;
+  inset-inline-start: calc(50% + var(--pw) * var(--z) / 2 - var(--lap));
   animation-duration: 5s;
+}
+
+.bubble.b1:hover {
+  transform: translateX(calc(-14px * var(--out)));
+}
+
+.bubble.b2:hover,
+.bubble.b3:hover {
+  transform: translateX(calc(14px * var(--out)));
+}
+
+/* "0 ads": the zero pops, then the word is written from the zero to its last letter,
+   rests, and fades; again every six seconds. */
+.bubble.b1 b {
+  display: inline-block;
+  animation: ads-zero 6s var(--ease-pop) infinite;
+}
+
+.ads-word {
+  display: inline-block;
+  -webkit-mask-image: linear-gradient(to right, #000 33.3%, transparent 66.6%);
+  mask-image: linear-gradient(to right, #000 33.3%, transparent 66.6%);
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+  animation: ads-write 6s ease-in-out infinite;
+}
+
+:root[dir="rtl"] .ads-word {
+  -webkit-mask-image: linear-gradient(to left, #000 33.3%, transparent 66.6%);
+  mask-image: linear-gradient(to left, #000 33.3%, transparent 66.6%);
+  animation-name: ads-write-rtl;
+}
+
+@keyframes ads-zero {
+  0% { scale: 0.6; opacity: 0.35; }
+  7% { scale: 1.2; opacity: 1; }
+  13%, 100% { scale: 1; opacity: 1; }
+}
+
+@keyframes ads-write {
+  0%, 6% { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  30%, 84% { -webkit-mask-position: 0 0; mask-position: 0 0; }
+  97%, 100% { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+}
+
+@keyframes ads-write-rtl {
+  0%, 6% { -webkit-mask-position: 0 0; mask-position: 0 0; }
+  30%, 84% { -webkit-mask-position: 100% 0; mask-position: 100% 0; }
+  97%, 100% { -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
+
+/* "Works offline": the Wi-Fi fills up from the dot to the widest arc, then the slash is drawn
+   across it; it rests, fades, and draws again. */
+.wifi-draw path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: wifi-draw 6.4s var(--ease) infinite backwards;
+}
+
+.wifi-draw .w0 { stroke-width: 2.6; }
+.wifi-draw .w1 { animation-delay: 0.3s; }
+.wifi-draw .w2 { animation-delay: 0.6s; }
+.wifi-draw .w3 { animation-delay: 0.9s; }
+
+.wifi-draw .cut,
+.wifi-draw .cut-gap {
+  animation-name: wifi-cut;
+  animation-delay: 1.5s;
+}
+
+.wifi-draw .cut { stroke: #ff8a9a; }
+
+/* A dark band under the slash, so the arcs it crosses read as cut. */
+.wifi-draw .cut-gap {
+  stroke: #10142a;
+  stroke-width: 4.6;
+}
+
+@keyframes wifi-draw {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  9% { stroke-dashoffset: 0; }
+  70% { stroke-dashoffset: 0; opacity: 1; }
+  78%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes wifi-cut {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  10% { stroke-dashoffset: 0; }
+  62% { stroke-dashoffset: 0; opacity: 1; }
+  70%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+:root[data-motion="reduce"] .bubble.b1 b,
+:root[data-motion="reduce"] .ads-word,
+:root[data-motion="reduce"] .wifi-draw path {
+  animation: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble.b1 b,
+  .ads-word,
+  .wifi-draw path {
+    animation: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+    stroke-dashoffset: 0;
+  }
 }
 
 .bubble .pro-word {
@@ -884,6 +1011,7 @@ p {
 @media (max-width: 520px) {
   .bubble.b1 { top: -4px; inset-inline-start: 0; inset-inline-end: auto; }
   .bubble.b2 { inset-inline-end: 0; inset-inline-start: auto; }
+  .bubble:hover { transform: none; }
   .bubble.b3 { display: none; }
 }
 
@@ -1622,18 +1750,19 @@ ul.list li svg,
   transform-origin: 50% 55%;
 }
 
-/* Pointer on "P R O" (a tap on touch screens): the whole word beats as one, like a heart
-   (a strong beat, then a softer one), in step with the infinity's glow behind it. */
-.pro-mark.hot .wm {
-  animation: pro-heart 620ms linear infinite;
+/* Pointer on "P R O" (a tap on touch screens): the whole word beats softly as one, like a
+   calm heart, in step with the infinity's glow. When the pointer leaves, the beat in progress
+   ends at rest before it stops, so the word never snaps. */
+.pro-mark.beat .wm {
+  animation: pro-heart 1200ms linear infinite;
 }
 
 @keyframes pro-heart {
-  0% { transform: scale(1); filter: drop-shadow(0 0 0.1em rgb(255 170 120 / 0.25)) brightness(1); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
-  14% { transform: scale(1.14); filter: drop-shadow(0 0 0.42em rgb(255 170 120 / 0.85)) brightness(1.25); animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
-  28% { transform: scale(0.99); filter: drop-shadow(0 0 0.18em rgb(255 170 120 / 0.4)) brightness(1.05); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
-  42% { transform: scale(1.08); filter: drop-shadow(0 0 0.32em rgb(255 170 120 / 0.65)) brightness(1.16); animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
-  62%, 100% { transform: scale(1); filter: drop-shadow(0 0 0.1em rgb(255 170 120 / 0.25)) brightness(1); }
+  0% { transform: scale(1); filter: drop-shadow(0 0 0.1em rgb(255 170 120 / 0.2)) brightness(1); animation-timing-function: cubic-bezier(0.3, 0.6, 0.4, 1); }
+  16% { transform: scale(1.055); filter: drop-shadow(0 0 0.3em rgb(255 170 120 / 0.6)) brightness(1.14); animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
+  32% { transform: scale(1.005); filter: drop-shadow(0 0 0.14em rgb(255 170 120 / 0.3)) brightness(1.03); animation-timing-function: cubic-bezier(0.3, 0.6, 0.4, 1); }
+  46% { transform: scale(1.03); filter: drop-shadow(0 0 0.22em rgb(255 170 120 / 0.45)) brightness(1.08); animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
+  70%, 100% { transform: scale(1); filter: drop-shadow(0 0 0.1em rgb(255 170 120 / 0.2)) brightness(1); }
 }
 
 /* The small mark in the home page's bubble: no hover play, and a wider canvas so the
@@ -2390,21 +2519,21 @@ details.q[open]::details-content {
 /* ---------- The phone mock-up follows the screen ---------- */
 /* Larger on big screens, smaller on short ones, so it always fits whole beside the title. */
 @media (min-width: 1600px) and (min-height: 900px) {
-  .phone { zoom: 1.15; }
+  .stage { --z: 1.15; }
 }
 
 @media (min-width: 2000px) and (min-height: 1050px) {
-  .phone { zoom: 1.3; }
+  .stage { --z: 1.3; }
 }
 
 @media (min-width: 861px) and (max-height: 860px) {
-  .phone { zoom: 0.88; }
+  .stage { --z: 0.88; }
 }
 
 @media (min-width: 861px) and (max-height: 740px) {
-  .phone { zoom: 0.76; }
+  .stage { --z: 0.76; }
 }
 
 @media (min-width: 861px) and (max-height: 680px) {
-  .phone { zoom: 0.64; }
+  .stage { --z: 0.64; }
 }
