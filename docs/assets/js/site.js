@@ -316,7 +316,7 @@
     wm.classList.add("snip");
   };
   $$(".wm").forEach((wm) => {
-    if (wm.closest(".phone, .pane-stage")) return;
+    if (wm.closest(".phone, .pane-stage, #pro-card")) return;
     wm.addEventListener("click", () => {
       snip(wm);
       buzz(12);
@@ -619,7 +619,7 @@
    * Ambient and continuous: a few dozen flakes of foil fall under gravity with a little air drag,
    * sway, spin and flip. The canvas is clipped to the card and sits behind its text, so nothing leaves
    * the card and the words stay readable. It runs only while the card is on screen and the tab is
-   * visible, and with motion off it draws one still frame. A tap sends a short, denser shower.
+   * visible, and with motion off it draws one still frame. Behind "P R O", one infinity with a single running light.
    */
   const pro = $("#pro-card");
   const fallBox = pro && $(".fall", pro);
@@ -648,8 +648,8 @@
     let last = 0;
     let onScreen = false;
 
-    // fresh: start above the top edge. shower: a tap's burst, faster and removed once it has fallen.
-    const flake = (fresh, shower) => {
+    // fresh: start above the top edge.
+    const flake = (fresh) => {
       const z = depths[(Math.random() * depths.length) | 0];
       const w = rnd(5, 9) * z + 2;
       return {
@@ -657,9 +657,9 @@
         w,
         h: w * rnd(1.5, 2.3),
         x0: rnd(0, W),
-        y: fresh ? rnd(shower ? -H * 0.3 : -H * 0.12, -6) : rnd(0, H),
+        y: fresh ? rnd(-H * 0.12, -6) : rnd(0, H),
         vy: rnd(4, 20) * z,
-        top: rnd(36, 74) * z * (shower ? 1.9 : 1),
+        top: rnd(36, 74) * z,
         sway: rnd(6, 20) * z,
         swayRate: rnd(0.5, 1.2),
         phase: rnd(0, 6.283),
@@ -668,7 +668,6 @@
         flip: rnd(0, 6.283),
         flipRate: rnd(1.4, 3.2),
         ci: (Math.random() * colors.length) | 0,
-        shower: !!shower,
       };
     };
 
@@ -703,6 +702,92 @@
       ctx.globalCompositeOperation = "source-over";
     };
 
+    /* One infinity behind "P R O", from the app's Pro celebration: the same tilted figure-eight
+       and colour ramp, with a single light running along it. */
+    const loop = $(".pro-loop", pro);
+    const lctx = loop && loop.getContext("2d");
+    let LW = 1;
+    let LH = 1;
+    let loopT = 0;
+    const LOOP_PERIOD = 4.6;
+    const orbit = (u) => {
+      const a = 6.2832 * u;
+      const x = 301 * Math.sin(a);
+      return [x, 88 * Math.sin(2 * a + 0.11 * Math.sin(2.2 * loopT)) - 0.089 * x];
+    };
+    const mixHex = (a, b, k) => {
+      const p = (h, i) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+      return "rgb(" + [0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * k)).join(" ") + ")";
+    };
+    const drawLoop = () => {
+      if (!lctx) return;
+      lctx.clearRect(0, 0, LW, LH);
+      const s = (LW * 0.47) / 301;
+      lctx.save();
+      lctx.translate(LW / 2, LH / 2);
+      lctx.scale(s, s);
+      lctx.lineCap = lctx.lineJoin = "round";
+      lctx.globalCompositeOperation = "lighter";
+      const ramp = lctx.createLinearGradient(-303, 0, 303, 0);
+      ["#3edfff", "#74f3fc", "#fff6cb", "#ffb2e9", "#ba76ff"].forEach((c, i) => ramp.addColorStop(i / 4, c));
+      lctx.beginPath();
+      for (let j = 0; j <= 240; j++) {
+        const [x, y] = orbit(j / 240);
+        j ? lctx.lineTo(x, y) : lctx.moveTo(x, y);
+      }
+      lctx.closePath();
+      lctx.strokeStyle = ramp;
+      for (const [a, w] of [[0.05, 16], [0.12, 6.5], [0.6, 1.9 / s > 2.2 ? 2.2 : Math.max(1.9, 1.2 / s)]]) {
+        lctx.globalAlpha = a;
+        lctx.lineWidth = w;
+        lctx.stroke();
+      }
+      // The light, with its tail behind it.
+      const head = (loopT / LOOP_PERIOD) % 1;
+      const [hx, hy] = orbit(head);
+      const col = mixHex("#64ecff", "#ee8aff", (hx + 301) / 602);
+      for (let j = 28; j >= 1; j--) {
+        const [x0, y0] = orbit(head - (j * 0.09) / 28);
+        const [x1, y1] = orbit(head - ((j - 1) * 0.09) / 28);
+        const v = (29 - j) / 28;
+        lctx.globalAlpha = v * 0.4;
+        lctx.strokeStyle = col;
+        lctx.lineWidth = 7 * v;
+        lctx.beginPath();
+        lctx.moveTo(x0, y0);
+        lctx.lineTo(x1, y1);
+        lctx.stroke();
+        lctx.globalAlpha = v * 0.8;
+        lctx.strokeStyle = "#fffdf5";
+        lctx.lineWidth = 0.8 + 2.4 * v;
+        lctx.stroke();
+      }
+      const g = lctx.createRadialGradient(hx, hy, 0, hx, hy, 46);
+      g.addColorStop(0, col);
+      g.addColorStop(0.3, col.replace(")", " / 0.45)"));
+      g.addColorStop(1, col.replace(")", " / 0)"));
+      lctx.globalAlpha = 0.9;
+      lctx.fillStyle = g;
+      lctx.fillRect(hx - 46, hy - 46, 92, 92);
+      lctx.globalAlpha = 1;
+      lctx.fillStyle = "#fff";
+      lctx.beginPath();
+      lctx.arc(hx, hy, 5.5, 0, 6.2832);
+      lctx.fill();
+      lctx.restore();
+    };
+    const fitLoop = () => {
+      if (!loop) return;
+      const box = loop.getBoundingClientRect();
+      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      LW = Math.max(1, Math.round(box.width * ratio));
+      LH = Math.max(1, Math.round(box.height * ratio));
+      loop.width = LW;
+      loop.height = LH;
+      if (still()) loopT = LOOP_PERIOD * 0.12;
+      drawLoop();
+    };
+
     const fit = () => {
       const box = fallBox.getBoundingClientRect();
       const ratio = Math.min(2, window.devicePixelRatio || 1);
@@ -714,6 +799,7 @@
       const count = Math.max(18, Math.min(40, Math.round((W * H) / 9000)));
       flakes = Array.from({ length: count }, () => flake(false));
       draw();
+      fitLoop();
     };
 
     const frame = (now) => {
@@ -727,9 +813,10 @@
         f.rot += f.spin * dt;
         f.flip += f.flipRate * dt;
       }
-      flakes = flakes.filter((f) => !(f.shower && f.y > H + 12));
       for (const f of flakes) if (f.y > H + 12) Object.assign(f, flake(true));
       draw();
+      loopT += dt;
+      drawLoop();
       run();
     };
 
@@ -741,6 +828,10 @@
       } else if (!go && raf) {
         cancelAnimationFrame(raf);
         raf = 0;
+      }
+      if (still()) {
+        loopT = LOOP_PERIOD * 0.12;
+        drawLoop();
       }
     };
 
@@ -758,13 +849,6 @@
     document.addEventListener("visibilitychange", run);
     new MutationObserver(run).observe(d, { attributes: true, attributeFilter: ["data-motion"] });
 
-    pro.addEventListener("click", (e) => {
-      if (e.target.closest("a")) return;
-      const wm = $(".wm", pro);
-      if (wm && !e.target.closest(".wm")) snip(wm);
-      if (!still() && flakes.length < 110) for (let i = 0; i < 34; i++) flakes.push(flake(true, true));
-      buzz([12, 40, 18]);
-    });
   }
 
   /* ---------- The CutFlow split demo ---------- */

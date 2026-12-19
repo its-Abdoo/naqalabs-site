@@ -1553,10 +1553,6 @@ ul.list li svg,
   color: var(--gold);
 }
 
-.plan.pro {
-  cursor: pointer;
-}
-
 .plan.pro::before {
   padding: 1.5px;
   background: conic-gradient(from var(--turn, 0deg), #ffd66e, #ffb45c, #ff8a7a, #ff7eb3, #e3a2ff, #ffc98a, #ffd66e);
@@ -1571,6 +1567,28 @@ ul.list li svg,
 
 @keyframes turn {
   to { --turn: 360deg; }
+}
+
+/* One infinity behind "P R O": a single light runs along it, slowly and without end. */
+.pro-mark {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 200px);
+  padding-block: 18px;
+}
+
+.pro-loop {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: -1;
+  width: 118%;
+  aspect-ratio: 5 / 2;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.pro-mark .wm {
+  width: 100%;
 }
 
 .plan.pro .wm {
