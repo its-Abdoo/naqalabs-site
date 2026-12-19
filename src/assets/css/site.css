@@ -698,48 +698,12 @@ p {
   border-radius: 18px;
 }
 
-.strip {
-  position: relative;
-  display: flex;
-  gap: 4px;
-  height: 46px;
+.split-motion {
+  display: block;
+  width: calc(100% + 24px);
+  aspect-ratio: 8 / 3;
   margin-inline: -12px;
-  padding-inline: 8px;
-  overflow: hidden;
-  direction: ltr;
-}
-
-.strip i {
-  flex: none;
-  width: 34px;
-  border-radius: 9px;
-  background: linear-gradient(180deg, #7c6ad9, #5a4fb0);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset;
-}
-
-.strip i.film {
-  background: rgb(120 140 190 / 0.35);
-  box-shadow: none;
-}
-
-.strip-move {
-  display: flex;
-  gap: 4px;
-  animation: film 6s linear infinite;
-}
-
-@keyframes film {
-  to { translate: -114px 0; }
-}
-
-.strip::after {
-  content: "";
-  position: absolute;
-  top: -4px;
-  bottom: -4px;
-  left: 46%;
-  width: 0;
-  border-left: 1.5px dashed rgb(255 255 255 / 0.85);
+  pointer-events: none;
 }
 
 .s-card h4 {
@@ -1309,6 +1273,18 @@ footer {
   font: 500 0.95rem/1 var(--font);
   cursor: pointer;
   transition: background var(--fast), color var(--fast), border-color var(--fast), transform var(--base) var(--ease-pop);
+}
+
+.plat-logo {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  opacity: 0.75;
+  transition: opacity var(--fast);
+}
+
+.plat[aria-checked="true"] .plat-logo {
+  opacity: 1;
 }
 
 .plat small {

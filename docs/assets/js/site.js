@@ -505,6 +505,55 @@
   }
 
 
+  /* ---------- The CutFlow panorama: cut into five stories, then rejoined (6.4 s loop) ---------- */
+
+  $$("[data-split-motion]").forEach((canvas) => {
+    if (!window.CutFlow) return;
+    const motion = CutFlow.scene(canvas, { gold: canvas.dataset.gold === "true" });
+    const STILL = 4.82;
+    let frame = 0;
+    let seen = false;
+    let clock = 0;
+    let last = 0;
+    const size = () => {
+      const w = Math.min(1920, Math.round(canvas.clientWidth * Math.min(devicePixelRatio || 1, 3)));
+      if (w && canvas.width !== w) {
+        canvas.width = w;
+        canvas.height = Math.round((w * 3) / 8);
+      }
+    };
+    const paint = (t) => {
+      size();
+      motion.draw(t);
+    };
+    const tick = (now) => {
+      if (last) clock += Math.min(0.1, (now - last) / 1000);
+      last = now;
+      paint(clock);
+      frame = requestAnimationFrame(tick);
+    };
+    const run = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      last = 0;
+      if (still()) return paint(STILL);
+      if (seen && !document.hidden) frame = requestAnimationFrame(tick);
+    };
+    paint(still() ? STILL : 0);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        seen = entries.some((en) => en.isIntersecting);
+        run();
+      }).observe(canvas);
+    } else {
+      seen = true;
+      run();
+    }
+    document.addEventListener("visibilitychange", run);
+    new MutationObserver(run).observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
+    addEventListener("resize", () => frame || paint(still() ? STILL : clock));
+  });
+
   /* ---------- Naqa Glass demo: the switch flips glass and solid by itself ---------- */
 
   const glassDemo = $("[data-glass-demo]");
