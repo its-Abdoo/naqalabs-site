@@ -722,7 +722,7 @@
     const drawLoop = () => {
       if (!lctx) return;
       lctx.clearRect(0, 0, LW, LH);
-      const s = (LW * 0.47) / 301;
+      const s = (LW * 0.326) / 301; // the curve keeps its size: the canvas is wider than the word, not the curve
       lctx.save();
       lctx.translate(LW / 2, LH / 2);
       lctx.scale(s, s);

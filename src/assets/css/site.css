@@ -1581,8 +1581,9 @@ ul.list li svg,
   position: absolute;
   inset: 50% auto auto 50%;
   z-index: -1;
-  width: 118%;
-  aspect-ratio: 5 / 2;
+  /* Wide transparent margins: the light's glow fades out fully before any edge. */
+  width: 170%;
+  aspect-ratio: 9 / 4;
   translate: -50% -50%;
   pointer-events: none;
 }
