@@ -1753,8 +1753,10 @@ ul.list li svg,
 /* Pointer on "P R O" (a tap on touch screens): the whole word beats softly as one, like a
    calm heart, in step with the infinity's glow. When the pointer leaves, the beat in progress
    ends at rest before it stops, so the word never snaps. */
+/* The word's own animations (its colour flow and its opening spread) stay in the list, so
+   adding or removing the beat never restarts them: no jump of colour, no squeeze. */
 .pro-mark.beat .wm {
-  animation: pro-heart 1200ms linear infinite;
+  animation: flow 9s linear infinite, spread 1.1s var(--ease) both, pro-heart 1200ms linear infinite;
 }
 
 @keyframes pro-heart {
