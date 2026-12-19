@@ -561,9 +561,9 @@
     const sw = $(".demo-switch", glassDemo);
     const state = $(".demo-state", glassDemo);
     const word = $(".glass-word", glassDemo);
-    let manual = false;
     let seen = false;
     let timer = 0;
+    let resume = 0;
     const set = (on) => {
       glassDemo.classList.toggle("solid", !on);
       sw.classList.toggle("on", on);
@@ -577,19 +577,24 @@
     };
     const run = () => {
       stop();
-      if (manual || still() || !seen || document.hidden) return;
+      if (resume || still() || !seen || document.hidden) return;
       timer = setInterval(() => set(!isOn()), 3000);
     };
+    // A click flips it at once; the automatic flip waits a moment, then carries on.
     sw.addEventListener("click", () => {
-      manual = true;
       stop();
+      clearTimeout(resume);
       set(!isOn());
       buzz(8);
+      resume = setTimeout(() => {
+        resume = 0;
+        run();
+      }, 4500);
     });
     if ("IntersectionObserver" in window) {
       new IntersectionObserver((entries) => {
         seen = entries.some((en) => en.isIntersecting);
-        if (!seen && !manual) set(true);
+        if (!seen && !resume) set(true);
         run();
       }, { threshold: 0.3 }).observe(glassDemo);
     }
@@ -709,7 +714,13 @@
     let LW = 1;
     let LH = 1;
     let loopT = 0;
+    let phase = 0; // where the light is, in turns
+    let speed = 1; // eases up to FAST while the pointer is on "P R O"
+    let energy = 0; // 0 calm, 1 lit: a brighter line, a bigger glow, a longer tail
+    let hot = false;
+    let hotUntil = 0; // a tap on a touch screen keeps it lit for a moment
     const LOOP_PERIOD = 4.6;
+    const FAST = 4.2;
     const orbit = (u) => {
       const a = 6.2832 * u;
       const x = 301 * Math.sin(a);
@@ -722,6 +733,7 @@
     const drawLoop = () => {
       if (!lctx) return;
       lctx.clearRect(0, 0, LW, LH);
+      const beat = energy * (0.5 + 0.5 * Math.sin(loopT * 9)); // the glow breathes while lit
       const s = (LW * 0.326) / 301; // the curve keeps its size: the canvas is wider than the word, not the curve
       lctx.save();
       lctx.translate(LW / 2, LH / 2);
@@ -738,17 +750,18 @@
       lctx.closePath();
       lctx.strokeStyle = ramp;
       for (const [a, w] of [[0.05, 16], [0.12, 6.5], [0.6, 1.9 / s > 2.2 ? 2.2 : Math.max(1.9, 1.2 / s)]]) {
-        lctx.globalAlpha = a;
-        lctx.lineWidth = w;
+        lctx.globalAlpha = Math.min(1, a * (1 + 1.6 * energy + 0.8 * beat));
+        lctx.lineWidth = w * (1 + 0.5 * energy);
         lctx.stroke();
       }
       // The light, with its tail behind it.
-      const head = (loopT / LOOP_PERIOD) % 1;
+      const head = phase % 1;
       const [hx, hy] = orbit(head);
       const col = mixHex("#64ecff", "#ee8aff", (hx + 301) / 602);
+      const tail = 0.09 * (1 + 1.5 * energy);
       for (let j = 28; j >= 1; j--) {
-        const [x0, y0] = orbit(head - (j * 0.09) / 28);
-        const [x1, y1] = orbit(head - ((j - 1) * 0.09) / 28);
+        const [x0, y0] = orbit(head - (j * tail) / 28);
+        const [x1, y1] = orbit(head - ((j - 1) * tail) / 28);
         const v = (29 - j) / 28;
         lctx.globalAlpha = v * 0.4;
         lctx.strokeStyle = col;
@@ -762,17 +775,18 @@
         lctx.lineWidth = 0.8 + 2.4 * v;
         lctx.stroke();
       }
-      const g = lctx.createRadialGradient(hx, hy, 0, hx, hy, 46);
+      const R = 46 * (1 + 0.55 * energy + 0.3 * beat);
+      const g = lctx.createRadialGradient(hx, hy, 0, hx, hy, R);
       g.addColorStop(0, col);
       g.addColorStop(0.3, col.replace(")", " / 0.45)"));
       g.addColorStop(1, col.replace(")", " / 0)"));
       lctx.globalAlpha = 0.9;
       lctx.fillStyle = g;
-      lctx.fillRect(hx - 46, hy - 46, 92, 92);
+      lctx.fillRect(hx - R, hy - R, R * 2, R * 2);
       lctx.globalAlpha = 1;
       lctx.fillStyle = "#fff";
       lctx.beginPath();
-      lctx.arc(hx, hy, 5.5, 0, 6.2832);
+      lctx.arc(hx, hy, 5.5 * (1 + 0.35 * energy), 0, 6.2832);
       lctx.fill();
       lctx.restore();
     };
@@ -784,9 +798,30 @@
       LH = Math.max(1, Math.round(box.height * ratio));
       loop.width = LW;
       loop.height = LH;
-      if (still()) loopT = LOOP_PERIOD * 0.12;
+      if (still()) phase = 0.12;
       drawLoop();
     };
+
+    // Pointer on "P R O": the letters beat together and the light speeds up; it calms down after.
+    const mark = $(".pro-mark", pro);
+    const heat = (on) => {
+      hot = on;
+      mark.classList.toggle("hot", on);
+      if (still()) {
+        energy = on ? 1 : 0;
+        drawLoop();
+      }
+    };
+    if (mark) {
+      mark.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && heat(true));
+      mark.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && heat(false));
+      mark.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse") return;
+        heat(true);
+        hotUntil = performance.now() + 2200;
+        buzz(10);
+      });
+    }
 
     const fit = () => {
       const box = fallBox.getBoundingClientRect();
@@ -815,6 +850,13 @@
       }
       for (const f of flakes) if (f.y > H + 12) Object.assign(f, flake(true));
       draw();
+      if (hotUntil && now > hotUntil) {
+        hotUntil = 0;
+        heat(false);
+      }
+      speed += ((hot ? FAST : 1) - speed) * Math.min(1, dt * 3.2);
+      energy += ((hot ? 1 : 0) - energy) * Math.min(1, dt * (hot ? 7 : 2.4));
+      phase += (dt * speed) / LOOP_PERIOD;
       loopT += dt;
       drawLoop();
       run();
@@ -830,7 +872,7 @@
         raf = 0;
       }
       if (still()) {
-        loopT = LOOP_PERIOD * 0.12;
+        phase = 0.12;
         drawLoop();
       }
     };
