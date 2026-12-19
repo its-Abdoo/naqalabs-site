@@ -620,7 +620,7 @@
 
   /* ---------- One infinity behind "P R O" (the Pro card, the home page's Pro bubble) ----------
      From the app's Pro celebration: the same tilted figure-eight and colour ramp, with a single
-     light running along it. Pointer on it (a tap on touch screens): the letters beat together,
+     light running along it. Pointer on it (a tap on touch screens): the whole word beats like a heart,
      the line brightens and breathes, and the light speeds up; it calms down after.
      Runs only while on screen and the tab is visible; with motion off it draws one still frame. */
 
@@ -629,7 +629,14 @@
     const lctx = loop && loop.getContext("2d");
     if (!lctx) return;
     const LOOP_PERIOD = 4.6;
-    const FAST = 4.2;
+    const FAST = 5.6;
+    const HEART = 620; // ms, the same beat as the word's CSS animation
+    const mini = mark.classList.contains("pro-mini"); // the home bubble: no hover play
+    const K = mini ? 0.173 : 0.326; // curve half-width, as a share of the canvas width
+    const heart = (now) => {
+      const u = (now % HEART) / HEART;
+      return Math.exp(-(((u - 0.14) / 0.07) ** 2)) + 0.6 * Math.exp(-(((u - 0.42) / 0.08) ** 2));
+    };
     let LW = 1;
     let LH = 1;
     let ratio = 1;
@@ -653,8 +660,8 @@
     };
     const drawLoop = () => {
       lctx.clearRect(0, 0, LW, LH);
-      const beat = energy * (0.5 + 0.5 * Math.sin(loopT * 9)); // the glow breathes while lit
-      const s = (LW * 0.326) / 301; // the canvas is wider than the word, so the glow never clips
+      const beat = energy * heart(performance.now()); // the glow beats with the word
+      const s = (LW * K) / 301; // the canvas is wider than the word, so the glow never clips
       const m = Math.max(s, 0.42 * ratio) / s; // lines and glow keep a visible size when small
       lctx.save();
       lctx.translate(LW / 2, LH / 2);
@@ -729,9 +736,9 @@
         drawLoop();
       }
     };
-    mark.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && heat(true));
-    mark.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && heat(false));
-    mark.addEventListener("pointerdown", (e) => {
+    if (!mini) mark.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && heat(true));
+    if (!mini) mark.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && heat(false));
+    if (!mini) mark.addEventListener("pointerdown", (e) => {
       if (e.pointerType === "mouse") return;
       heat(true);
       hotUntil = performance.now() + 2200;
@@ -745,8 +752,8 @@
         hotUntil = 0;
         heat(false);
       }
-      speed += ((hot ? FAST : 1) - speed) * Math.min(1, dt * 3.2);
-      energy += ((hot ? 1 : 0) - energy) * Math.min(1, dt * (hot ? 7 : 2.4));
+      speed += ((hot ? FAST : 1) - speed) * Math.min(1, dt * (hot ? 6 : 3));
+      energy += ((hot ? 1 : 0) - energy) * Math.min(1, dt * (hot ? 12 : 3));
       phase += (dt * speed) / LOOP_PERIOD;
       loopT += dt;
       drawLoop();

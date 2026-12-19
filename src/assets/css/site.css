@@ -1619,35 +1619,28 @@ ul.list li svg,
 
 .pro-mark .wm {
   width: 100%;
-  transition: filter 420ms var(--ease);
+  transform-origin: 50% 55%;
 }
 
-/* Pointer on "P R O" (a tap on touch screens): the letters beat together, in a wave. */
+/* Pointer on "P R O" (a tap on touch screens): the whole word beats as one, like a heart
+   (a strong beat, then a softer one), in step with the infinity's glow behind it. */
 .pro-mark.hot .wm {
-  filter: drop-shadow(0 0 0.28em rgb(255 170 120 / 0.6)) brightness(1.12);
+  animation: pro-heart 620ms linear infinite;
 }
 
-.pro-mark.hot .wm-l,
-.pro-mark.hot .pro-word i {
-  animation: pro-beat 880ms var(--ease-pop) infinite;
+@keyframes pro-heart {
+  0% { transform: scale(1); filter: drop-shadow(0 0 0.1em rgb(255 170 120 / 0.25)) brightness(1); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  14% { transform: scale(1.14); filter: drop-shadow(0 0 0.42em rgb(255 170 120 / 0.85)) brightness(1.25); animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
+  28% { transform: scale(0.99); filter: drop-shadow(0 0 0.18em rgb(255 170 120 / 0.4)) brightness(1.05); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  42% { transform: scale(1.08); filter: drop-shadow(0 0 0.32em rgb(255 170 120 / 0.65)) brightness(1.16); animation-timing-function: cubic-bezier(0.5, 0, 0.6, 1); }
+  62%, 100% { transform: scale(1); filter: drop-shadow(0 0 0.1em rgb(255 170 120 / 0.25)) brightness(1); }
 }
 
-.pro-mark.hot .wm-l:nth-child(2),
-.pro-mark.hot .pro-word i:nth-child(2) {
-  animation-delay: 90ms;
-}
-
-.pro-mark.hot .wm-l:nth-child(3),
-.pro-mark.hot .pro-word i:nth-child(3) {
-  animation-delay: 180ms;
-}
-
-@keyframes pro-beat {
-  0%,
-  100% { transform: none; }
-  20% { transform: translateY(-0.1em) scale(1.18); }
-  42% { transform: scale(0.96); }
-  62% { transform: scale(1.05); }
+/* The small mark in the home page's bubble: no hover play, and a wider canvas so the
+   light's glow fades out well inside it. */
+.pro-mini .pro-loop {
+  width: 320%;
+  aspect-ratio: 5 / 2;
 }
 
 .plan.pro .wm {
