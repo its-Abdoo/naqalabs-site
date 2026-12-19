@@ -1008,11 +1008,18 @@ p {
   cursor: default;
 }
 
+/* Phones: a smaller mock-up, and smaller bubbles kept inside the screen. Each rests only
+   over a quiet part of the mock-up: its top corner, the picture, its bottom frame. */
 @media (max-width: 520px) {
-  .bubble.b1 { top: -4px; inset-inline-start: 0; inset-inline-end: auto; }
-  .bubble.b2 { inset-inline-end: 0; inset-inline-start: auto; }
+  .stage { --pw: min(250px, 64vw); }
+  .bubble { gap: 6px; padding: 7px 11px; border-radius: 15px; font-size: 0.8rem; }
+  .bubble b { font-size: 1.1rem; }
+  .bubble .pro-word { font-size: 0.9rem; }
+  .bubble .i { width: 18px; height: 18px; }
   .bubble:hover { transform: none; }
-  .bubble.b3 { display: none; }
+  .bubble.b1 { top: 4px; inset-inline-start: 8px; inset-inline-end: auto; }
+  .bubble.b3 { top: 30%; inset-inline-start: auto; inset-inline-end: 8px; }
+  .bubble.b2 { top: auto; bottom: 4px; inset-inline-start: 8px; inset-inline-end: auto; }
 }
 
 .pro-word {
