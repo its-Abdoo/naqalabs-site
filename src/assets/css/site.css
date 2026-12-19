@@ -601,6 +601,7 @@ p {
 /* ---------- The phone: CutFlow's home screen, drawn in HTML ---------- */
 
 .stage {
+  --pw: min(300px, 74vw); /* the phone's width: the bubbles are placed from its edges */
   position: relative;
   display: grid;
   place-items: center;
@@ -610,7 +611,7 @@ p {
 .phone {
   position: relative;
   isolation: isolate;
-  width: min(300px, 74vw);
+  width: var(--pw);
   aspect-ratio: 9 / 19.5;
   padding: 10px;
   border-radius: 46px;
@@ -829,20 +830,21 @@ p {
   color: transparent;
 }
 
+/* Each bubble overlaps the phone's edge a little, whatever the width of the column. */
 .bubble.b1 {
   top: 12%;
-  inset-inline-start: -2%;
+  inset-inline-end: calc(50% + var(--pw) / 2 - 34px);
 }
 
 .bubble.b2 {
   bottom: 12%;
-  inset-inline-end: -4%;
+  inset-inline-start: calc(50% + var(--pw) / 2 - 44px);
   animation-duration: 8s;
 }
 
 .bubble.b3 {
   top: 58%;
-  inset-inline-end: -8%;
+  inset-inline-start: calc(50% + var(--pw) / 2 - 36px);
   animation-duration: 5s;
 }
 
@@ -852,9 +854,36 @@ p {
   margin-inline-end: -0.35em;
 }
 
+/* Each letter carries its own slice of the gradient, so it can beat on its own:
+   a transformed child of clipped text would not be painted. */
+.bubble .pro-word {
+  background: none;
+}
+
+.bubble .pro-word i {
+  display: inline-block;
+  font-style: normal;
+  background: var(--pro);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bubble .pro-word i:nth-child(2) { background-position: 50% 0; }
+.bubble .pro-word i:nth-child(3) { background-position: 100% 0; }
+
+/* The small infinity behind PRO in the bubble. */
+.pro-mark.pro-mini {
+  display: inline-flex;
+  width: auto;
+  padding: 4px 6px;
+  cursor: default;
+}
+
 @media (max-width: 520px) {
-  .bubble.b1 { top: -4px; inset-inline-start: 0; }
-  .bubble.b2 { inset-inline-end: 0; }
+  .bubble.b1 { top: -4px; inset-inline-start: 0; inset-inline-end: auto; }
+  .bubble.b2 { inset-inline-end: 0; inset-inline-start: auto; }
   .bubble.b3 { display: none; }
 }
 
@@ -1598,15 +1627,18 @@ ul.list li svg,
   filter: drop-shadow(0 0 0.28em rgb(255 170 120 / 0.6)) brightness(1.12);
 }
 
-.pro-mark.hot .wm-l {
+.pro-mark.hot .wm-l,
+.pro-mark.hot .pro-word i {
   animation: pro-beat 880ms var(--ease-pop) infinite;
 }
 
-.pro-mark.hot .wm-l:nth-child(2) {
+.pro-mark.hot .wm-l:nth-child(2),
+.pro-mark.hot .pro-word i:nth-child(2) {
   animation-delay: 90ms;
 }
 
-.pro-mark.hot .wm-l:nth-child(3) {
+.pro-mark.hot .wm-l:nth-child(3),
+.pro-mark.hot .pro-word i:nth-child(3) {
   animation-delay: 180ms;
 }
 

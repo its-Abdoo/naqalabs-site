@@ -618,13 +618,177 @@
     });
   }
 
+  /* ---------- One infinity behind "P R O" (the Pro card, the home page's Pro bubble) ----------
+     From the app's Pro celebration: the same tilted figure-eight and colour ramp, with a single
+     light running along it. Pointer on it (a tap on touch screens): the letters beat together,
+     the line brightens and breathes, and the light speeds up; it calms down after.
+     Runs only while on screen and the tab is visible; with motion off it draws one still frame. */
+
+  const infinityMark = (mark) => {
+    const loop = $(".pro-loop", mark);
+    const lctx = loop && loop.getContext("2d");
+    if (!lctx) return;
+    const LOOP_PERIOD = 4.6;
+    const FAST = 4.2;
+    let LW = 1;
+    let LH = 1;
+    let ratio = 1;
+    let loopT = 0;
+    let phase = 0; // where the light is, in turns
+    let speed = 1; // eases up to FAST while lit
+    let energy = 0; // 0 calm, 1 lit: a brighter line, a bigger glow, a longer tail
+    let hot = false;
+    let hotUntil = 0; // a tap on a touch screen keeps it lit for a moment
+    let raf = 0;
+    let last = 0;
+    let onScreen = false;
+    const orbit = (u) => {
+      const a = 6.2832 * u;
+      const x = 301 * Math.sin(a);
+      return [x, 88 * Math.sin(2 * a + 0.11 * Math.sin(2.2 * loopT)) - 0.089 * x];
+    };
+    const mixHex = (a, b, k) => {
+      const p = (h, i) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+      return "rgb(" + [0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * k)).join(" ") + ")";
+    };
+    const drawLoop = () => {
+      lctx.clearRect(0, 0, LW, LH);
+      const beat = energy * (0.5 + 0.5 * Math.sin(loopT * 9)); // the glow breathes while lit
+      const s = (LW * 0.326) / 301; // the canvas is wider than the word, so the glow never clips
+      const m = Math.max(s, 0.42 * ratio) / s; // lines and glow keep a visible size when small
+      lctx.save();
+      lctx.translate(LW / 2, LH / 2);
+      lctx.scale(s, s);
+      lctx.lineCap = lctx.lineJoin = "round";
+      lctx.globalCompositeOperation = "lighter";
+      const ramp = lctx.createLinearGradient(-303, 0, 303, 0);
+      ["#3edfff", "#74f3fc", "#fff6cb", "#ffb2e9", "#ba76ff"].forEach((c, i) => ramp.addColorStop(i / 4, c));
+      lctx.beginPath();
+      for (let j = 0; j <= 240; j++) {
+        const [x, y] = orbit(j / 240);
+        j ? lctx.lineTo(x, y) : lctx.moveTo(x, y);
+      }
+      lctx.closePath();
+      lctx.strokeStyle = ramp;
+      for (const [a, w] of [[0.05, 16], [0.12, 6.5], [0.6, 2.2]]) {
+        lctx.globalAlpha = Math.min(1, a * (1 + 1.6 * energy + 0.8 * beat));
+        lctx.lineWidth = w * m * (1 + 0.5 * energy);
+        lctx.stroke();
+      }
+      // The light, with its tail behind it.
+      const head = phase % 1;
+      const [hx, hy] = orbit(head);
+      const col = mixHex("#64ecff", "#ee8aff", (hx + 301) / 602);
+      const tail = 0.09 * (1 + 1.5 * energy);
+      for (let j = 28; j >= 1; j--) {
+        const [x0, y0] = orbit(head - (j * tail) / 28);
+        const [x1, y1] = orbit(head - ((j - 1) * tail) / 28);
+        const v = (29 - j) / 28;
+        lctx.globalAlpha = v * 0.4;
+        lctx.strokeStyle = col;
+        lctx.lineWidth = 7 * v * m;
+        lctx.beginPath();
+        lctx.moveTo(x0, y0);
+        lctx.lineTo(x1, y1);
+        lctx.stroke();
+        lctx.globalAlpha = v * 0.8;
+        lctx.strokeStyle = "#fffdf5";
+        lctx.lineWidth = (0.8 + 2.4 * v) * m;
+        lctx.stroke();
+      }
+      const R = 46 * m * (1 + 0.55 * energy + 0.3 * beat);
+      const g = lctx.createRadialGradient(hx, hy, 0, hx, hy, R);
+      g.addColorStop(0, col);
+      g.addColorStop(0.3, col.replace(")", " / 0.45)"));
+      g.addColorStop(1, col.replace(")", " / 0)"));
+      lctx.globalAlpha = 0.9;
+      lctx.fillStyle = g;
+      lctx.fillRect(hx - R, hy - R, R * 2, R * 2);
+      lctx.globalAlpha = 1;
+      lctx.fillStyle = "#fff";
+      lctx.beginPath();
+      lctx.arc(hx, hy, 5.5 * m * (1 + 0.35 * energy), 0, 6.2832);
+      lctx.fill();
+      lctx.restore();
+    };
+    const fit = () => {
+      const box = loop.getBoundingClientRect();
+      ratio = Math.min(2, window.devicePixelRatio || 1);
+      LW = Math.max(1, Math.round(box.width * ratio));
+      LH = Math.max(1, Math.round(box.height * ratio));
+      loop.width = LW;
+      loop.height = LH;
+      if (still()) phase = 0.12;
+      drawLoop();
+    };
+    const heat = (on) => {
+      hot = on;
+      mark.classList.toggle("hot", on);
+      if (still()) {
+        energy = on ? 1 : 0;
+        drawLoop();
+      }
+    };
+    mark.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && heat(true));
+    mark.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && heat(false));
+    mark.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse") return;
+      heat(true);
+      hotUntil = performance.now() + 2200;
+      buzz(10);
+    });
+    const frame = (now) => {
+      raf = 0;
+      const dt = Math.min(0.033, (now - last) / 1000);
+      last = now;
+      if (hotUntil && now > hotUntil) {
+        hotUntil = 0;
+        heat(false);
+      }
+      speed += ((hot ? FAST : 1) - speed) * Math.min(1, dt * 3.2);
+      energy += ((hot ? 1 : 0) - energy) * Math.min(1, dt * (hot ? 7 : 2.4));
+      phase += (dt * speed) / LOOP_PERIOD;
+      loopT += dt;
+      drawLoop();
+      run();
+    };
+    const run = () => {
+      const go = onScreen && !document.hidden && !still();
+      if (go && !raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      } else if (!go && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      if (still()) {
+        phase = 0.12;
+        drawLoop();
+      }
+    };
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(loop);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        onScreen = entries.some((en) => en.isIntersecting);
+        run();
+      }).observe(mark);
+    } else {
+      onScreen = true;
+      run();
+    }
+    document.addEventListener("visibilitychange", run);
+    new MutationObserver(run).observe(d, { attributes: true, attributeFilter: ["data-motion"] });
+  };
+  $$(".pro-mark").forEach(infinityMark);
+
   /* ---------- Pro card: a slow fall of gold foil, inside the card ---------- */
 
   /*
    * Ambient and continuous: a few dozen flakes of foil fall under gravity with a little air drag,
    * sway, spin and flip. The canvas is clipped to the card and sits behind its text, so nothing leaves
    * the card and the words stay readable. It runs only while the card is on screen and the tab is
-   * visible, and with motion off it draws one still frame. Behind "P R O", one infinity with a single running light.
+   * visible, and with motion off it draws one still frame.
    */
   const pro = $("#pro-card");
   const fallBox = pro && $(".fall", pro);
@@ -707,122 +871,6 @@
       ctx.globalCompositeOperation = "source-over";
     };
 
-    /* One infinity behind "P R O", from the app's Pro celebration: the same tilted figure-eight
-       and colour ramp, with a single light running along it. */
-    const loop = $(".pro-loop", pro);
-    const lctx = loop && loop.getContext("2d");
-    let LW = 1;
-    let LH = 1;
-    let loopT = 0;
-    let phase = 0; // where the light is, in turns
-    let speed = 1; // eases up to FAST while the pointer is on "P R O"
-    let energy = 0; // 0 calm, 1 lit: a brighter line, a bigger glow, a longer tail
-    let hot = false;
-    let hotUntil = 0; // a tap on a touch screen keeps it lit for a moment
-    const LOOP_PERIOD = 4.6;
-    const FAST = 4.2;
-    const orbit = (u) => {
-      const a = 6.2832 * u;
-      const x = 301 * Math.sin(a);
-      return [x, 88 * Math.sin(2 * a + 0.11 * Math.sin(2.2 * loopT)) - 0.089 * x];
-    };
-    const mixHex = (a, b, k) => {
-      const p = (h, i) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
-      return "rgb(" + [0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * k)).join(" ") + ")";
-    };
-    const drawLoop = () => {
-      if (!lctx) return;
-      lctx.clearRect(0, 0, LW, LH);
-      const beat = energy * (0.5 + 0.5 * Math.sin(loopT * 9)); // the glow breathes while lit
-      const s = (LW * 0.326) / 301; // the curve keeps its size: the canvas is wider than the word, not the curve
-      lctx.save();
-      lctx.translate(LW / 2, LH / 2);
-      lctx.scale(s, s);
-      lctx.lineCap = lctx.lineJoin = "round";
-      lctx.globalCompositeOperation = "lighter";
-      const ramp = lctx.createLinearGradient(-303, 0, 303, 0);
-      ["#3edfff", "#74f3fc", "#fff6cb", "#ffb2e9", "#ba76ff"].forEach((c, i) => ramp.addColorStop(i / 4, c));
-      lctx.beginPath();
-      for (let j = 0; j <= 240; j++) {
-        const [x, y] = orbit(j / 240);
-        j ? lctx.lineTo(x, y) : lctx.moveTo(x, y);
-      }
-      lctx.closePath();
-      lctx.strokeStyle = ramp;
-      for (const [a, w] of [[0.05, 16], [0.12, 6.5], [0.6, 1.9 / s > 2.2 ? 2.2 : Math.max(1.9, 1.2 / s)]]) {
-        lctx.globalAlpha = Math.min(1, a * (1 + 1.6 * energy + 0.8 * beat));
-        lctx.lineWidth = w * (1 + 0.5 * energy);
-        lctx.stroke();
-      }
-      // The light, with its tail behind it.
-      const head = phase % 1;
-      const [hx, hy] = orbit(head);
-      const col = mixHex("#64ecff", "#ee8aff", (hx + 301) / 602);
-      const tail = 0.09 * (1 + 1.5 * energy);
-      for (let j = 28; j >= 1; j--) {
-        const [x0, y0] = orbit(head - (j * tail) / 28);
-        const [x1, y1] = orbit(head - ((j - 1) * tail) / 28);
-        const v = (29 - j) / 28;
-        lctx.globalAlpha = v * 0.4;
-        lctx.strokeStyle = col;
-        lctx.lineWidth = 7 * v;
-        lctx.beginPath();
-        lctx.moveTo(x0, y0);
-        lctx.lineTo(x1, y1);
-        lctx.stroke();
-        lctx.globalAlpha = v * 0.8;
-        lctx.strokeStyle = "#fffdf5";
-        lctx.lineWidth = 0.8 + 2.4 * v;
-        lctx.stroke();
-      }
-      const R = 46 * (1 + 0.55 * energy + 0.3 * beat);
-      const g = lctx.createRadialGradient(hx, hy, 0, hx, hy, R);
-      g.addColorStop(0, col);
-      g.addColorStop(0.3, col.replace(")", " / 0.45)"));
-      g.addColorStop(1, col.replace(")", " / 0)"));
-      lctx.globalAlpha = 0.9;
-      lctx.fillStyle = g;
-      lctx.fillRect(hx - R, hy - R, R * 2, R * 2);
-      lctx.globalAlpha = 1;
-      lctx.fillStyle = "#fff";
-      lctx.beginPath();
-      lctx.arc(hx, hy, 5.5 * (1 + 0.35 * energy), 0, 6.2832);
-      lctx.fill();
-      lctx.restore();
-    };
-    const fitLoop = () => {
-      if (!loop) return;
-      const box = loop.getBoundingClientRect();
-      const ratio = Math.min(2, window.devicePixelRatio || 1);
-      LW = Math.max(1, Math.round(box.width * ratio));
-      LH = Math.max(1, Math.round(box.height * ratio));
-      loop.width = LW;
-      loop.height = LH;
-      if (still()) phase = 0.12;
-      drawLoop();
-    };
-
-    // Pointer on "P R O": the letters beat together and the light speeds up; it calms down after.
-    const mark = $(".pro-mark", pro);
-    const heat = (on) => {
-      hot = on;
-      mark.classList.toggle("hot", on);
-      if (still()) {
-        energy = on ? 1 : 0;
-        drawLoop();
-      }
-    };
-    if (mark) {
-      mark.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && heat(true));
-      mark.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && heat(false));
-      mark.addEventListener("pointerdown", (e) => {
-        if (e.pointerType === "mouse") return;
-        heat(true);
-        hotUntil = performance.now() + 2200;
-        buzz(10);
-      });
-    }
-
     const fit = () => {
       const box = fallBox.getBoundingClientRect();
       const ratio = Math.min(2, window.devicePixelRatio || 1);
@@ -834,7 +882,6 @@
       const count = Math.max(18, Math.min(40, Math.round((W * H) / 9000)));
       flakes = Array.from({ length: count }, () => flake(false));
       draw();
-      fitLoop();
     };
 
     const frame = (now) => {
@@ -850,15 +897,6 @@
       }
       for (const f of flakes) if (f.y > H + 12) Object.assign(f, flake(true));
       draw();
-      if (hotUntil && now > hotUntil) {
-        hotUntil = 0;
-        heat(false);
-      }
-      speed += ((hot ? FAST : 1) - speed) * Math.min(1, dt * 3.2);
-      energy += ((hot ? 1 : 0) - energy) * Math.min(1, dt * (hot ? 7 : 2.4));
-      phase += (dt * speed) / LOOP_PERIOD;
-      loopT += dt;
-      drawLoop();
       run();
     };
 
@@ -870,10 +908,6 @@
       } else if (!go && raf) {
         cancelAnimationFrame(raf);
         raf = 0;
-      }
-      if (still()) {
-        phase = 0.12;
-        drawLoop();
       }
     };
 
