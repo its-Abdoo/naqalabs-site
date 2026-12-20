@@ -1018,7 +1018,17 @@ p {
   .bubble .i { width: 18px; height: 18px; }
   .bubble:hover { transform: none; }
   .bubble.b1 { top: 4px; inset-inline-start: 8px; inset-inline-end: auto; }
-  .bubble.b3 { top: 30%; inset-inline-start: auto; inset-inline-end: 8px; }
+  /* PRO over its words: narrow enough to rest only on the frame's edge. */
+  .bubble.b3 {
+    top: 30%;
+    inset-inline-start: auto;
+    inset-inline-end: max(6px, calc(50% - var(--pw) / 2 - 64px));
+    flex-direction: column;
+    gap: 0;
+    padding: 6px 10px 7px;
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
   .bubble.b2 { top: auto; bottom: 4px; inset-inline-start: 8px; inset-inline-end: auto; }
 }
 
