@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Naqa Labs · تطبيقات نقيّة بلا إعلانات</title>
 
-<meta name="description" content="Naqa Labs استوديو يصنع تطبيقات أندرويد نقيّة: بلا إعلانات ولا تتبّع، تعمل على جهازك، وبأسعار صادقة. أول تطبيقاتنا CutFlow لقص الفيديوهات الطويلة إلى مقاطع قصص.">
+<meta name="description" content="Naqa Labs استوديو يصنع تطبيقات أندرويد نقيّة: بلا إعلانات ولا تتبّع، تعمل على جهازك، وبأسعار صادقة. أول تطبيقاتنا NaqaCut لقص الفيديوهات الطويلة إلى مقاطع قصص.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#060a16">
@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Naqa Labs">
 <meta property="og:title" content="Naqa Labs · تطبيقات نقيّة بلا إعلانات">
-<meta property="og:description" content="Naqa Labs استوديو يصنع تطبيقات أندرويد نقيّة: بلا إعلانات ولا تتبّع، تعمل على جهازك، وبأسعار صادقة. أول تطبيقاتنا CutFlow لقص الفيديوهات الطويلة إلى مقاطع قصص.">
+<meta property="og:description" content="Naqa Labs استوديو يصنع تطبيقات أندرويد نقيّة: بلا إعلانات ولا تتبّع، تعمل على جهازك، وبأسعار صادقة. أول تطبيقاتنا NaqaCut لقص الفيديوهات الطويلة إلى مقاطع قصص.">
 <meta property="og:url" content="https://naqalabs.com/">
 <meta property="og:image" content="https://naqalabs.com/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="assets/css/naqa-glass.css">
 <link rel="stylesheet" href="assets/css/site.css">
 <script src="assets/js/prefs.js"></script>
-<script src="assets/js/cutflow.js" defer></script>
+<script src="assets/js/naqacut.js" defer></script>
 <script src="assets/js/site.js" defer></script>
 <script type="speculationrules">{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
@@ -44,7 +44,7 @@
   <nav class="links" aria-label="التنقل الرئيسي">
     <span class="pill" aria-hidden="true"></span>
     <a href="./" aria-current="page">الرئيسية</a>
-    <a href="cutflow/">CutFlow</a>
+    <a href="naqacut/">NaqaCut</a>
     <a href="about/">من نحن</a>
     <a href="support/">الدعم</a>
   </nav>
@@ -66,17 +66,17 @@
     <h1>تطبيقات نقيّة، بلا إعلانات.</h1>
     <p class="lead">نصنع تطبيقات أندرويد تتقن مهمتها وتحترم وقتك: تعمل على جهازك، ولا تتتبّعك، ولا تقاطعك بإعلان. أبداً.</p>
     <div class="actions">
-      <a class="btn magnet" href="cutflow/">اكتشف CutFlow <svg class="i flip" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn magnet" href="naqacut/">اكتشف NaqaCut <svg class="i flip" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <a class="btn ghost magnet" href="#principles">مبادئنا</a>
     </div>
   </div>
 
   <div class="stage">
-    <div class="phone tilt lit" role="img" aria-label="الشاشة الرئيسية في تطبيق CutFlow">
+    <div class="phone tilt lit" role="img" aria-label="الشاشة الرئيسية في تطبيق NaqaCut">
       <div class="screen">
         <span class="notch"></span>
         <div class="s-status"><span>10:30</span><span>100%</span></div>
-        <div class="wm s-wm" dir="ltr"><span class="wm-h"><span class="wm-l">C</span><span class="wm-l">u</span><span class="wm-l">t</span></span><span class="wm-cut"></span><span class="wm-h"><span class="wm-l">F</span><span class="wm-l">l</span><span class="wm-l">o</span><span class="wm-l">w</span></span></div>
+        <div class="wm s-wm" dir="ltr"><span class="wm-h"><span class="wm-l">N</span><span class="wm-l">a</span><span class="wm-l">q</span><span class="wm-l">a</span></span><span class="wm-cut"></span><span class="wm-h"><span class="wm-l">C</span><span class="wm-l">u</span><span class="wm-l">t</span></span></div>
         <p class="s-sub">قصّ الفيديوهات الطويلة إلى مقاطع قصص</p>
         <span class="chip s-chip">مجاني · متبقٍ اليوم 2 من 2</span>
         <div class="s-card glass">
@@ -110,7 +110,7 @@
     <article class="card glass lit tilt rise">
       <span class="badge-icon"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span>
       <h3>خصوصيتك تبقى على جهازك</h3>
-      <p>تعمل تطبيقاتنا على جهازك، ولا نجمع بياناتك ولا نبيعها، ولا نضيف أدوات تتبّع أو تحليلات. حتى إن CutFlow لا يطلب إذن الإنترنت أصلاً.</p>
+      <p>تعمل تطبيقاتنا على جهازك، ولا نجمع بياناتك ولا نبيعها، ولا نضيف أدوات تتبّع أو تحليلات. حتى إن NaqaCut لا يطلب إذن الإنترنت أصلاً.</p>
     </article>
     <article class="card glass lit tilt rise">
       <span class="badge-icon"><svg class="i" aria-hidden="true"><use href="#i-tag"/></svg></span>
@@ -126,7 +126,7 @@
 </section>
 
 <section class="wrap" aria-labelledby="numbers-title">
-  <p class="note figures-title" id="numbers-title">CutFlow بالأرقام</p>
+  <p class="note figures-title" id="numbers-title">NaqaCut بالأرقام</p>
   <div class="figures glass rise">
     <div><b>0</b><span>إعلانات</span></div>
     <div><b>0</b><span>أدوات تتبّع</span></div>
@@ -142,9 +142,9 @@
   </div>
   <div class="grid apps">
     <article class="app glass lit tilt rise">
-      <img class="app-icon" src="assets/img/cutflow-icon.png" alt="أيقونة CutFlow" width="104" height="104">
+      <img class="app-icon" src="assets/img/naqacut-icon.png" alt="أيقونة NaqaCut" width="104" height="104">
       <div class="app-body">
-        <h3>CutFlow</h3>
+        <h3>NaqaCut</h3>
         <p class="muted">يقصّ الفيديوهات الطويلة إلى مقاطع متتالية بطول القصص، على جهازك مباشرة. الجودة أصلية في الوضع السريع، وقريبة جداً من الأصل في الدقيق.</p>
         <div class="chips">
           <span class="chip"><svg class="i" aria-hidden="true"><use href="#i-gem"/></svg>جودة أصلية في السريع</span>
@@ -154,8 +154,8 @@
         </div>
         <span class="status">قريباً على Google Play</span>
         <div class="actions">
-          <a class="btn small magnet" href="cutflow/">تعرّف على CutFlow <svg class="i flip" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          <a class="btn small ghost" href="cutflow/privacy/">سياسة الخصوصية</a>
+          <a class="btn small magnet" href="naqacut/">تعرّف على NaqaCut <svg class="i flip" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn small ghost" href="naqacut/privacy/">سياسة الخصوصية</a>
         </div>
       </div>
     </article>
@@ -213,11 +213,11 @@
       <a href="support/">الدعم</a>
       <a href="privacy/">خصوصية الموقع</a>
     </nav>
-    <nav aria-label="CutFlow">
-      <b>CutFlow</b>
-      <a href="cutflow/">عن التطبيق</a>
-      <a href="cutflow/privacy/">سياسة الخصوصية</a>
-      <a href="cutflow/terms/">شروط الاستخدام</a>
+    <nav aria-label="NaqaCut">
+      <b>NaqaCut</b>
+      <a href="naqacut/">عن التطبيق</a>
+      <a href="naqacut/privacy/">سياسة الخصوصية</a>
+      <a href="naqacut/terms/">شروط الاستخدام</a>
     </nav>
     <nav aria-label="تواصل معنا">
       <b>تواصل معنا</b>
@@ -231,7 +231,7 @@
 <nav class="tabbar float ring" aria-label="التنقل الرئيسي">
   <span class="pill" aria-hidden="true"></span>
   <a href="./" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span>الرئيسية</span></a>
-  <a href="cutflow/"><svg class="i" aria-hidden="true"><use href="#i-scissors"/></svg><span>CutFlow</span></a>
+  <a href="naqacut/"><svg class="i" aria-hidden="true"><use href="#i-scissors"/></svg><span>NaqaCut</span></a>
   <a href="support/"><svg class="i" aria-hidden="true"><use href="#i-message"/></svg><span>الدعم</span></a>
   <button type="button" data-open-options aria-haspopup="dialog" aria-expanded="false" aria-controls="options"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>الخيارات</span></button>
 </nav>
@@ -268,11 +268,11 @@
       <p>الصفحات</p>
       <nav aria-label="الصفحات">
         <a href="./" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>الرئيسية</a>
-        <a href="cutflow/"><svg class="i" aria-hidden="true"><use href="#i-scissors"/></svg>CutFlow</a>
+        <a href="naqacut/"><svg class="i" aria-hidden="true"><use href="#i-scissors"/></svg>NaqaCut</a>
         <a href="about/"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>من نحن</a>
         <a href="support/"><svg class="i" aria-hidden="true"><use href="#i-message"/></svg>الدعم</a>
-        <a href="cutflow/privacy/"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>خصوصية CutFlow</a>
-        <a href="cutflow/terms/"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg>شروط CutFlow</a>
+        <a href="naqacut/privacy/"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>خصوصية NaqaCut</a>
+        <a href="naqacut/terms/"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg>شروط NaqaCut</a>
         <a href="privacy/"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>خصوصية الموقع</a>
       </nav>
     </div>

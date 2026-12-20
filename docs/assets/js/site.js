@@ -1,6 +1,6 @@
 /*
  * naqalabs.com interactions: the options sheet, the sliding navigation pill, light and tilt on glass,
- * the wordmark cut, copying addresses, the language tip, the CutFlow split demo and the Pro card's falling foil.
+ * the wordmark cut, copying addresses, the language tip, the NaqaCut split demo and the Pro card's falling foil.
  * No trackers and no network requests. Preferences stay in this browser.
  */
 {
@@ -505,11 +505,11 @@
   }
 
 
-  /* ---------- The CutFlow panorama: cut into five stories, then rejoined (6.4 s loop) ---------- */
+  /* ---------- The NaqaCut panorama: cut into five stories, then rejoined (6.4 s loop) ---------- */
 
   $$("[data-split-motion]").forEach((canvas) => {
-    if (!window.CutFlow) return;
-    const motion = CutFlow.scene(canvas, { gold: canvas.dataset.gold === "true" });
+    if (!window.NaqaCut) return;
+    const motion = NaqaCut.scene(canvas, { gold: canvas.dataset.gold === "true" });
     const STILL = 4.82;
     let frame = 0;
     let seen = false;
@@ -942,7 +942,7 @@
 
   }
 
-  /* ---------- The CutFlow split demo ---------- */
+  /* ---------- The NaqaCut split demo ---------- */
 
   const demo = $("#split-demo");
   if (demo) {

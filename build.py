@@ -25,14 +25,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 SITE = "https://naqalabs.com"
-UPDATED = "2026-12-16"
+UPDATED = "2026-12-20"
 
 # Page key -> its folder under the language root. Arabic is the default language, at the root.
 PAGES = {
     "home": "",
-    "cutflow": "cutflow/",
-    "cutflow-privacy": "cutflow/privacy/",
-    "cutflow-terms": "cutflow/terms/",
+    "naqacut": "naqacut/",
+    "naqacut-privacy": "naqacut/privacy/",
+    "naqacut-terms": "naqacut/terms/",
     "support": "support/",
     "about": "about/",
     "privacy": "privacy/",
@@ -41,38 +41,38 @@ LANGS = {"ar": "", "en": "en/"}
 DIRS = {"ar": "rtl", "en": "ltr"}
 LOCALES = {"ar": "ar_AR", "en": "en_US"}
 LANG_NAMES = {"ar": "العربية", "en": "English"}
-TOP = ["home", "cutflow", "about", "support"]
-TABS = [("home", "home"), ("cutflow", "scissors"), ("support", "message")]
+TOP = ["home", "naqacut", "about", "support"]
+TABS = [("home", "home"), ("naqacut", "scissors"), ("support", "message")]
 SHEET = [
     ("home", "home"),
-    ("cutflow", "scissors"),
+    ("naqacut", "scissors"),
     ("about", "info"),
     ("support", "message"),
-    ("cutflow-privacy", "shield"),
-    ("cutflow-terms", "file"),
+    ("naqacut-privacy", "shield"),
+    ("naqacut-terms", "file"),
     ("privacy", "lock"),
 ]
 NAME = {
     "home": "page_home",
-    "cutflow": "page_cutflow",
+    "naqacut": "page_naqacut",
     "about": "page_about",
     "support": "page_support",
     "privacy": "page_privacy",
-    "cutflow-privacy": "page_cutflow_privacy",
-    "cutflow-terms": "page_cutflow_terms",
+    "naqacut-privacy": "page_naqacut_privacy",
+    "naqacut-terms": "page_naqacut_terms",
 }
-DOCS = {"cutflow-privacy", "cutflow-terms", "privacy"}
+DOCS = {"naqacut-privacy", "naqacut-terms", "privacy"}
 
 LOOK = (
     "It is dark, with frosted-glass cards over drifting cyan and violet light, a floating glass "
     "navigation bar and options panel, and Arabic and English versions."
 )
 SEARCH = {
-    "home": "The home page of Naqa Labs, a small studio that makes ad-free Android apps. Visitors read the studio's four promises and meet its first app, CutFlow, shown on a phone mock-up.",
-    "cutflow": "The product page of CutFlow, an Android app that splits long videos into story-length clips. Visitors try an interactive split demo, compare precise and fast cutting and the free and Pro plans, and read the questions.",
-    "cutflow-privacy": "The privacy policy of the CutFlow Android app: no data collected, no internet permission, and every permission explained.",
-    "cutflow-terms": "The terms of use of the CutFlow Android app: the licence, your content, the free plan, the one-time Pro purchase and refunds.",
-    "support": "The support page of Naqa Labs, with a contact address, what to include in a message, quick answers about CutFlow, and data deletion.",
+    "home": "The home page of Naqa Labs, a small studio that makes ad-free Android apps. Visitors read the studio's four promises and meet its first app, NaqaCut, shown on a phone mock-up.",
+    "naqacut": "The product page of NaqaCut, an Android app that splits long videos into story-length clips. Visitors try an interactive split demo, compare precise and fast cutting and the free and Pro plans, and read the questions.",
+    "naqacut-privacy": "The privacy policy of the NaqaCut Android app: no data collected, no internet permission, and every permission explained.",
+    "naqacut-terms": "The terms of use of the NaqaCut Android app: the licence, your content, the free plan, the one-time Pro purchase and refunds.",
+    "support": "The support page of Naqa Labs, with a contact address, what to include in a message, quick answers about NaqaCut, and data deletion.",
     "about": "The about page of Naqa Labs: the meaning of the name, six working rules, and the Naqa Glass design language with its colours.",
     "privacy": "The privacy notice of the Naqa Labs website: no cookies, no analytics and nothing loaded from other sites.",
     "404": "The page-not-found page of the Naqa Labs website, in Arabic and English.",
@@ -322,8 +322,29 @@ def build(out: Path, mode: str) -> None:
     if errors:
         print("\n".join(errors), file=sys.stderr)
         sys.exit(1)
+    if production:
+        write_redirects(out)
     count = sum(1 for _ in out.rglob("*.html"))
     print(f"Built {count} pages into {out}")
+
+
+# The app was called CutFlow until December 2026: its old addresses lead to the NaqaCut pages.
+OLD_PATHS = {"cutflow/": "naqacut/", "cutflow/privacy/": "naqacut/privacy/", "cutflow/terms/": "naqacut/terms/"}
+
+
+def write_redirects(out: Path) -> None:
+    for lang_dir in LANGS.values():
+        for old, new in OLD_PATHS.items():
+            target = f"{SITE}/{lang_dir}{new}"
+            page = (
+                '<!DOCTYPE html><html><head><meta charset="utf-8"><title>NaqaCut</title>'
+                f'<meta name="robots" content="noindex"><link rel="canonical" href="{target}">'
+                f'<meta http-equiv="refresh" content="0; url={target}"></head>'
+                f'<body><a href="{target}">{target}</a></body></html>\n'
+            )
+            dest = out / lang_dir / old / "index.html"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(page, encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -598,7 +598,7 @@ p {
   }
 }
 
-/* ---------- The phone: CutFlow's home screen, drawn in HTML ---------- */
+/* ---------- The phone: NaqaCut's home screen, drawn in HTML ---------- */
 
 .stage {
   --pw: min(300px, 74vw); /* the phone's width: the bubbles are placed from its edges */
@@ -1368,7 +1368,7 @@ footer {
   }
 }
 
-/* ---------- CutFlow page ---------- */
+/* ---------- NaqaCut page ---------- */
 
 .app-hero {
   display: grid;

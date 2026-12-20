@@ -1,4 +1,4 @@
-/* CutFlow | panoramic split | transparent HTML Canvas 2D motion.
+/* NaqaCut | panoramic split | transparent HTML Canvas 2D motion.
    Time is in seconds. All artwork and movement generated locally.
    scene(canvas, {gold}) : white scissors by default, gold ones for Pro. */
 (function (global) {
@@ -361,5 +361,5 @@ function scene(canvas, opts) {
  }
  return {draw,period};
 }
-global.CutFlow={scene,period,width:W,height:H};
+global.NaqaCut={scene,period,width:W,height:H};
 })(window);
