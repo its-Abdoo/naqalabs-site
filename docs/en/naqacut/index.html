@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NaqaCut · Split long videos into story clips</title>
 
-<meta name="description" content="NaqaCut is an Android app that splits long videos into back-to-back clips sized for WhatsApp, Instagram, Snapchat and Facebook stories, at original quality in Fast mode and very close to the original in Precise mode, on your phone, with no ads and no internet.">
+<meta name="description" content="NaqaCut is an Android app that splits long videos into back-to-back clips sized for WhatsApp, Instagram, Snapchat and Facebook stories, at original quality in Fast mode and near-original in Precise mode, on your phone, with no ads and no internet.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#060a16">
@@ -17,7 +17,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Naqa Labs">
 <meta property="og:title" content="NaqaCut · Split long videos into story clips">
-<meta property="og:description" content="NaqaCut is an Android app that splits long videos into back-to-back clips sized for WhatsApp, Instagram, Snapchat and Facebook stories, at original quality in Fast mode and very close to the original in Precise mode, on your phone, with no ads and no internet.">
+<meta property="og:description" content="NaqaCut is an Android app that splits long videos into back-to-back clips sized for WhatsApp, Instagram, Snapchat and Facebook stories, at original quality in Fast mode and near-original in Precise mode, on your phone, with no ads and no internet.">
 <meta property="og:url" content="https://naqalabs.com/en/naqacut/">
 <meta property="og:image" content="https://naqalabs.com/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -63,7 +63,7 @@
   <img class="app-icon" src="../../assets/img/naqacut-icon.png" alt="NaqaCut icon" width="132" height="132">
   <div class="wm" role="img" aria-label="Naqa Cut" dir="ltr"><span class="wm-h"><span class="wm-l">N</span><span class="wm-l">a</span><span class="wm-l">q</span><span class="wm-l">a</span></span><span class="wm-cut"></span><span class="wm-h"><span class="wm-l">C</span><span class="wm-l">u</span><span class="wm-l">t</span></span></div>
   <h1>Split long videos into story clips</h1>
-  <p class="lead">Pick a long video and where you'll post it, and NaqaCut splits it into back-to-back clips of the right length for every story. Right on your phone, with nothing uploaded. Quality is original in Fast mode and very close to the original in Precise mode.</p>
+  <p class="lead">Pick a long video and where you'll post it, and NaqaCut splits it into back-to-back clips of the right length for every story. Right on your phone, with nothing uploaded. Quality is original in Fast mode and near-original in Precise mode.</p>
   <div class="chips">
     <span class="chip"><svg class="i" aria-hidden="true"><use href="#i-gem"/></svg>Original quality in Fast</span>
     <span class="chip"><svg class="i" aria-hidden="true"><use href="#i-crosshair"/></svg>Very close to the original in Precise</span>
@@ -113,10 +113,10 @@
         </div>
         <span id="mode-label">Cutting mode</span>
         <div class="seg" role="radiogroup" aria-labelledby="mode-label">
-          <button type="button" role="radio" aria-checked="true" data-mode="precise" data-hint="Every clip exactly the same length, at quality very close to the original. Takes longer.">Precise</button>
+          <button type="button" role="radio" aria-checked="true" data-mode="precise" data-hint="Exactly equal lengths, at near-original quality.">Precise</button>
           <button type="button" role="radio" aria-checked="false" data-mode="fast" data-hint="Instant and at original quality, but lengths vary with the keyframe positions.">Fast</button>
         </div>
-        <p class="note" id="mode-hint">Every clip exactly the same length, at quality very close to the original. Takes longer.</p>
+        <p class="note" id="mode-hint">Exactly equal lengths, at near-original quality.</p>
       </div>
     </div>
     <div class="timeline">
@@ -142,8 +142,8 @@
     <article class="feature glass lit tilt rise">
       <div class="f-top"><span class="badge-icon"><svg class="i" aria-hidden="true"><use href="#i-crosshair"/></svg></span></div>
       <h3>Precise cutting</h3>
-      <p>Every clip is exactly the same length; only the last may be shorter.</p>
-      <details class="more"><summary>Details<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><ul><li>Each clip is re-encoded at a bitrate close to the original, so the quality stays very close to it.</li><li>It cuts at the exact second you choose, wherever the keyframes are.</li><li>It is the default; change it per video or in Settings.</li></ul><p class="limit"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span><b>Limits:</b> Slower than fast cutting, because it rebuilds the start of each clip.</span></p></details>
+      <p>Every clip exactly the same length; only the last one may be shorter.</p>
+      <details class="more"><summary>Details<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><ul><li>Cuts at the exact second you choose, wherever the keyframes are.</li><li>Re-encodes only a few moments at the start of each clip and copies the rest as is, so quality stays near-original and cutting stays fast.</li><li>If a clip cannot be cut, the app retries it another way on its own and carries on with the rest.</li><li>It is the default; change it per video or in Settings.</li></ul><p class="limit"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span><b>Limits:</b> A little slower than Fast, because it rebuilds the start of each clip.</span></p></details>
     </article>
     <article class="feature glass lit tilt rise">
       <div class="f-top"><span class="badge-icon"><svg class="i" aria-hidden="true"><use href="#i-zap"/></svg></span></div>
@@ -197,46 +197,22 @@
   <h3 class="group-title pro rise" id="pro-tools">Pro tools<span>One payment, and all of them run on your phone, offline</span></h3>
   <div class="grid g3 features">
     <article class="feature glass lit tilt rise pro">
-      <div class="f-top"><span class="badge-icon"><svg class="i" aria-hidden="true"><use href="#i-audio"/></svg></span><span class="tag-pro">PRO</span></div>
-      <h3>Smart cut at pauses</h3>
-      <p>Moves each cut back to the nearest pause, so words aren't cut off.</p>
-      <details class="more"><summary>Details<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><ul><li>It measures the loudness of a few seconds near each cut, on your phone only.</li><li>A clip never runs longer than the length you chose.</li><li>A clip that ends at a pause shows a small sound-wave mark.</li></ul><p class="limit"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span><b>Limits:</b> Works in precise mode. With no pause nearby it cuts at the exact point, so we can't promise every cut lands on a pause, and clip lengths vary a little.</span></p></details>
-    </article>
-    <article class="feature glass lit tilt rise pro">
-      <div class="f-top"><span class="badge-icon"><svg class="i" aria-hidden="true"><use href="#i-hash"/></svg></span><span class="tag-pro">PRO</span></div>
-      <h3>Part number on each clip</h3>
-      <p>A see-through badge like 2/5 at the top of each clip, so viewers know the order.</p>
-      <details class="more"><summary>Details<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><ul><li>It sits below a story's name row, clear of the progress bars.</li><li>It stays in the right place on a vertical 9:16 frame.</li><li>On by default with Pro, with a switch to hide it.</li></ul><p class="limit"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span><b>Limits:</b> Works in precise mode and makes export a little slower.</span></p></details>
-    </article>
-    <article class="feature glass lit tilt rise pro">
       <div class="f-top"><span class="badge-icon"><svg class="i" aria-hidden="true"><use href="#i-crop"/></svg></span><span class="tag-pro">PRO</span></div>
       <h3>Choose a part of the video</h3>
       <p>Cut just a few minutes instead of the whole video.</p>
       <details class="more"><summary>Details<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><ul><li>A slider with two handles for the start and end, with the length shown.</li><li>Works in precise and fast mode.</li></ul><p class="limit"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span><b>Limits:</b> Applies to one video. In a queue each video is cut whole.</span></p></details>
     </article>
     <article class="feature glass lit tilt rise pro">
-      <div class="f-top"><span class="badge-icon"><svg class="i" aria-hidden="true"><use href="#i-smartphone"/></svg></span><span class="tag-pro">PRO</span></div>
-      <h3>Vertical for stories 9:16</h3>
-      <p>Turns a landscape or square video into a story frame.</p>
-      <details class="more"><summary>Details<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><ul><li>Three looks: a blurred backdrop behind the video, black bars, or fill the screen with the sides cropped.</li><li>A small preview with a frame from your video in the chosen look, before cutting.</li><li>1080×1920, or 720×1280 when the original video is small.</li><li>Processed on your phone's graphics chip.</li></ul><p class="limit"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span><b>Limits:</b> Works in precise mode and is slower than a normal cut: about half the video's length to its full length on a mid-range phone.</span></p></details>
-    </article>
-    <article class="feature glass lit tilt rise pro">
       <div class="f-top"><span class="badge-icon"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg></span><span class="tag-pro">PRO</span></div>
       <h3>Queue</h3>
-      <p>Pick up to 10 videos at once and they are cut one after another.</p>
-      <details class="more"><summary>Details<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><ul><li>With the first video's settings: platform, mode and tools.</li><li>Each video's own status: waiting, cutting, done, failed.</li><li>Cancel one video or all of them.</li><li>If one video fails the rest go on, and each video gets its own folder.</li></ul><p class="limit"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span><b>Limits:</b> Videos are cut one at a time, not together, to protect your phone's memory and temperature.</span></p></details>
-    </article>
-    <article class="feature glass lit tilt rise pro">
-      <div class="f-top"><span class="badge-icon"><svg class="i" aria-hidden="true"><use href="#i-gem"/></svg></span><span class="tag-pro">PRO</span></div>
-      <h3>Quality and size</h3>
-      <p>Choose the clip size: original, 1080p, 720p or for WhatsApp.</p>
-      <details class="more"><summary>Details<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><ul><li>An estimate of each clip's size before cutting, like “About 8 MB per clip”.</li><li>For WhatsApp: 720p at a moderate bitrate and at most 30 frames per second.</li><li>It never enlarges the video or raises the bitrate above the original.</li></ul><p class="limit"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span><b>Limits:</b> Works in precise mode. WhatsApp always compresses videos again, so the WhatsApp option reduces that squeeze but cannot stop it.</span></p></details>
+      <p>Pick up to 10 videos at once, and they are cut one after another.</p>
+      <details class="more"><summary>Details<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><ul><li>Tap any video in the queue to open it and set its platform, length, mode and the part you want.</li><li>Each video keeps its own settings and shows an Edited mark.</li><li>Apply settings to all copies the shown video's settings to the rest in one tap.</li><li>Each video shows its own status; skip one or cancel all.</li><li>If one video fails, the rest go on, and each video gets its own folder.</li></ul><p class="limit"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span><b>Limits:</b> Videos are cut one after another, not together, to protect the phone's memory and temperature.</span></p></details>
     </article>
     <article class="feature glass lit tilt rise pro">
       <div class="f-top"><span class="badge-icon"><svg class="i" aria-hidden="true"><use href="#i-bookmark"/></svg></span><span class="tag-pro">PRO</span></div>
       <h3>Saved settings</h3>
       <p>Save your choices under a name and apply them later with one tap.</p>
-      <details class="more"><summary>Details<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><ul><li>Saves the platform, length, mode, smart cut, part number, vertical and quality.</li><li>Up to 6 sets, shown as buttons at the top of the cut screen.</li><li>Long-press to rename or delete.</li><li>Kept on your phone only.</li></ul></details>
+      <details class="more"><summary>Details<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary><ul><li>Saves the platform, length and mode together under a name you choose.</li><li>Up to 6 sets, shown as buttons at the top of the cut screen.</li><li>Long-press to rename or delete.</li><li>Kept on your phone only.</li></ul></details>
     </article>
     <article class="feature glass lit tilt rise pro">
       <div class="f-top"><span class="badge-icon"><svg class="i" aria-hidden="true"><use href="#i-palette"/></svg></span><span class="tag-pro">PRO</span></div>
@@ -293,12 +269,8 @@
       <p class="muted">Pay once. Yours for life.</p>
       <ul>
         <li><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>Cut as many videos as you like, every day</li>
-        <li><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>Smart cut at pauses in speech, so words aren't cut off</li>
-        <li><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>Part number on each clip (2/5), with a switch to hide it</li>
         <li><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>Choose a part of the video before splitting</li>
-        <li><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>Vertical 9:16 with a blurred backdrop, bars or fill</li>
-        <li><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>A queue of up to 10 videos with the same settings</li>
-        <li><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>Quality and size: 1080p, 720p or for WhatsApp</li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>A queue of up to 10 videos, with settings for each</li>
         <li><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>Up to 6 saved settings, applied with one tap</li>
         <li><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>Six gold looks for the app icon</li>
         <li><svg class="i" aria-hidden="true"><use href="#i-check-circle"/></svg>Gold app colours, with a switch back to the original</li>
@@ -323,11 +295,11 @@
     </details>
     <details class="q glass" name="faq">
       <summary>Do the clips lose quality?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-      <div><p>Fast cutting keeps the original quality exactly, because the data is copied without re-encoding. Precise cutting re-encodes the clips at a bitrate close to the original, so the quality stays very close to it.</p></div>
+      <div><p>In Fast mode the original quality stays exactly as it is, because the data is copied without re-encoding. In Precise mode only a few moments at the start of each clip are re-encoded and the rest is copied as is, so quality stays near-original.</p></div>
     </details>
     <details class="q glass" name="faq">
       <summary>What's the difference between precise and fast?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-      <div><p>Precise gives exactly equal clips, but takes longer. Fast is almost instant and keeps the original quality, but a clip can only start on a keyframe, so lengths vary a little. If the keyframes are far apart, as in screen recordings, the app tells you before you start.</p></div>
+      <div><p>Precise gives exactly equal clips and is a little slower, because it rebuilds the start of each clip. Fast copies the video as is at original quality, but a clip can only start on a keyframe, so lengths vary a little.</p></div>
     </details>
     <details class="q glass" name="faq">
       <summary>Where do I find my clips?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
@@ -339,19 +311,15 @@
     </details>
     <details class="q glass" name="faq">
       <summary>What does Pro add?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-      <div><p>It lifts the daily limit and adds these tools: smart cut, which moves each cut back to the nearest pause so words aren't cut off; a see-through part number on each clip, with a switch to hide it; choosing a part of the video before splitting it; vertical 9:16 for stories; a queue of up to 10 videos; quality and size; up to 6 saved settings; six gold looks for the app icon; and gold colours for the app itself, which you can switch back to the original in Settings. Smart cut, the part number, vertical and quality work in precise mode. Each tool's details and limits are in the <a href="#pro-tools">Pro tool cards</a>. All of it happens on your phone: no sound or video is uploaded anywhere.</p></div>
-    </details>
-    <details class="q glass" name="faq">
-      <summary>Does the For WhatsApp option keep my status videos sharp?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-      <div><p>It reduces the squeeze but cannot stop it. WhatsApp compresses every status video again, wherever it comes from. For WhatsApp sends it a 720p video at a moderate bitrate and at most 30 frames per second, so WhatsApp has less to squeeze and the picture usually stays clearer.</p></div>
+      <div><p>It lifts the daily limit and adds: choosing a part of the video before splitting, a queue of up to 10 videos each with its own settings, up to 6 saved settings, six gold app icon styles, and gold app colours you can switch back to the original. Each tool's details and limits are in the <a href="#pro-tools">Pro tools cards</a>. All of it runs on your phone.</p></div>
     </details>
     <details class="q glass" name="faq">
       <summary>Do clips arrive in order when I share them?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
       <div><p>Share all sends the clips in order, and WhatsApp usually keeps it, but the final order is up to the app you share to. For a guaranteed order, use part by part: share one part, come back, and the next is ready. More than 30 clips come in batches, because WhatsApp takes 30 files at a time.</p></div>
     </details>
     <details class="q glass" name="faq">
-      <summary>Why does vertical take longer?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
-      <div><p>Because the app rebuilds every frame of the video to place it in a story frame, and the blurred backdrop is drawn for each frame. It runs on your phone's graphics chip and takes about half the video's length to its full length on a mid-range phone.</p></div>
+      <summary>Why doesn't NaqaCut add a number or a vertical frame to clips?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+      <div><p>Anything drawn on the picture forces the app to re-encode every frame, which makes cutting several times slower, warms the phone and lowers quality. NaqaCut is about fast, clean cutting at near-original quality. The order is kept in the clip names and in Share in order, and the platforms show wide videos in stories with bars or a backdrop on their own.</p></div>
     </details>
     <details class="q glass" name="faq">
       <summary>I bought Pro and changed phones. Do I pay again?<svg class="i" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
