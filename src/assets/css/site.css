@@ -1273,6 +1273,80 @@ p {
   }
 }
 
+/* The name card on the About page: a short, muted loop of pure water behind the name.
+   The loop's first frame is the card's background, so it shows at once: without script, with
+   motion off and with the data saver on. site.js adds the video only when it may play. */
+.name.has-media {
+  overflow: hidden;
+}
+
+.name-media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  background: var(--night) url("../video/naqa-desk.webp") center / cover no-repeat;
+}
+
+.name-media video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.8s var(--ease);
+}
+
+.name-media.playing video {
+  opacity: 1;
+}
+
+/* A night veil keeps every word readable over the water: darkest behind the text, lighter
+   around the name, with a soft shade right behind the name itself. */
+.name-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 34% 52% at 22% 50%, rgb(6 10 22 / 0.55), transparent 75%),
+    linear-gradient(270deg, rgb(6 10 22 / 0.86) 0%, rgb(6 10 22 / 0.74) 42%, rgb(6 10 22 / 0.34) 66%, rgb(6 10 22 / 0.3) 100%);
+}
+
+:root[dir="rtl"] .name-media::after {
+  background:
+    radial-gradient(ellipse 34% 52% at 78% 50%, rgb(6 10 22 / 0.55), transparent 75%),
+    linear-gradient(90deg, rgb(6 10 22 / 0.86) 0%, rgb(6 10 22 / 0.74) 42%, rgb(6 10 22 / 0.34) 66%, rgb(6 10 22 / 0.3) 100%);
+}
+
+.name.has-media .big {
+  filter: drop-shadow(0 6px 28px rgb(0 0 0 / 0.6));
+}
+
+.name.has-media .grid {
+  text-shadow: 0 2px 14px rgb(0 0 0 / 0.45);
+}
+
+/* On a phone the card stands upright: the name on top over clear water, the text below on a deeper veil. */
+@media (max-width: 760px) {
+  .name.has-media {
+    row-gap: clamp(48px, 16vw, 72px);
+    padding-top: clamp(34px, 10vw, 48px);
+  }
+
+  .name-media {
+    background-image: url("../video/naqa-mob.webp");
+  }
+
+  .name-media::after,
+  :root[dir="rtl"] .name-media::after {
+    background:
+      radial-gradient(ellipse 60% 20% at 50% 19%, rgb(6 10 22 / 0.55), transparent 75%),
+      linear-gradient(180deg, rgb(6 10 22 / 0.26) 0%, rgb(6 10 22 / 0.32) 24%, rgb(6 10 22 / 0.76) 40%, rgb(6 10 22 / 0.86) 58%, rgb(6 10 22 / 0.9) 100%);
+  }
+}
+
 /* Contact band */
 .contact {
   display: flex;

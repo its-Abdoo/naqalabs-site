@@ -1,6 +1,7 @@
 /*
  * naqalabs.com interactions: the options sheet, the sliding navigation pill, light and tilt on glass,
- * the wordmark cut, copying addresses, the language tip, the NaqaCut split demo and the Pro card's falling foil.
+ * the wordmark cut, copying addresses, the language tip, the NaqaCut split demo, the Pro card's falling foil
+ * and the water loop behind the name on the About page.
  * No trackers and no network requests. Preferences stay in this browser.
  */
 {
@@ -553,6 +554,68 @@
     new MutationObserver(run).observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
     addEventListener("resize", () => frame || paint(still() ? STILL : clock));
   });
+
+  /* ---------- The «نقاء» card: a short loop of pure water behind the name ----------
+   * The card shows the loop's first frame by itself (site.css). The video is added only when the
+   * card comes near the screen, and never with motion off or the browser's data saver on. It plays
+   * only while the card is in view and the tab is open. The browser picks AV1, or HEVC on Apple
+   * devices without AV1, so only one file is downloaded. */
+
+  const naqaCard = $("[data-naqa-video]");
+  const naqaVideo = naqaCard && $(".name-media video", naqaCard);
+  if (naqaVideo) {
+    const box = naqaVideo.parentElement;
+    const upright = media("(max-width: 760px)");
+    const net = navigator.connection || {};
+    const thrifty = () => net.saveData === true || /2g$/.test(net.effectiveType || "");
+    const TYPES = { av1: 'video/mp4; codecs="av01.0.08M.10"', hevc: 'video/mp4; codecs="hvc1.1.6.L120.90"' };
+    let near = false;
+    let loaded = "";
+    const load = () => {
+      const shape = upright.matches ? "mob" : "desk";
+      if (loaded === shape) return;
+      loaded = shape;
+      box.classList.remove("playing");
+      naqaVideo.replaceChildren(
+        ...Object.keys(TYPES).map((codec) => {
+          const source = document.createElement("source");
+          source.src = naqaCard.getAttribute(`data-${shape}-${codec}`);
+          source.type = TYPES[codec];
+          return source;
+        }),
+      );
+      naqaVideo.load();
+    };
+    const run = () => {
+      if (still() || thrifty()) {
+        naqaVideo.pause();
+        box.classList.remove("playing");
+        return;
+      }
+      if (!near || document.hidden) return naqaVideo.pause();
+      load();
+      const playing = naqaVideo.play();
+      if (playing && playing.catch) playing.catch(() => {});
+    };
+    naqaVideo.muted = true;
+    naqaVideo.addEventListener("playing", () => box.classList.add("playing"));
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(
+        (entries) => {
+          near = entries.some((en) => en.isIntersecting);
+          run();
+        },
+        { rootMargin: "160px 0px" },
+      ).observe(naqaCard);
+    } else {
+      near = true;
+      run();
+    }
+    document.addEventListener("visibilitychange", run);
+    new MutationObserver(run).observe(d, { attributes: true, attributeFilter: ["data-motion"] });
+    upright.addEventListener("change", () => loaded && run());
+    if (net.addEventListener) net.addEventListener("change", run);
+  }
 
   /* ---------- Naqa Glass demo: the switch flips glass and solid by itself ---------- */
 

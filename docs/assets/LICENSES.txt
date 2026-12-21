@@ -16,3 +16,8 @@ DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS 
 CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 NaqaCut icon (img/naqacut-icon.png): the app's own artwork, by Naqa Labs.
+
+Water video on the About page (video/naqa-*.mp4, video/naqa-*.webp)
+Cut, joined, reframed and re-encoded by Naqa Labs from five free videos on Pexels, used under the
+Pexels License (https://www.pexels.com/license/). Pexels video IDs: 2098989 (waterfall), 1409899
+(turquoise shore from above), 3571264 (ocean from above), 1757800 (waves), 2491284 (water drops).
