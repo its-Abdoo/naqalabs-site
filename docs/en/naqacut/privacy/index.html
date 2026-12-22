@@ -64,7 +64,7 @@
     <header class="doc-head enter">
       <span class="chip"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>Privacy policy</span>
       <h1>NaqaCut privacy policy</h1>
-      <p class="meta">Last updated: 20 December 2026 · Applies to the NaqaCut Android app by Naqa Labs</p>
+      <p class="meta">Last updated: 22 December 2026 · Applies to the NaqaCut Android app by Naqa Labs</p>
     </header>
 
     <div class="summary glass rise">
@@ -110,6 +110,8 @@
         <li>All processing happens on your device. No video is ever uploaded to any server.</li>
         <li>Pro's saved settings are stored inside the app, on your phone only. When you share clips, Android sends them only to the app you pick, and that app receives only the clips you shared.</li>
         <li>The clips it creates are saved in the Movies/NaqaCut folder on your device. You can delete them at any time, in the app or in your gallery.</li>
+        <li>When you use the Pro sound and photo tools, the video's sound is saved in Music/NaqaCut and the photo in Pictures/NaqaCut. You can delete them in your gallery or file manager.</li>
+        <li>Pro's smart cut listens to the video's own sound around the cuts, on your device only, to find pauses in speech. It doesn't use the microphone, and it keeps and sends none of the sound.</li>
         <li>NaqaCut never modifies or deletes the original video.</li>
       </ul>
     </section>
@@ -119,7 +121,9 @@
       <ul>
         <li>Your settings, such as the language, the default platform and the cutting mode. They stay on your device and are removed when you uninstall the app.</li>
         <li>How many videos you've cut today on the free plan. This count stays on your device and is never sent anywhere.</li>
-        <li>A copy of that count, holding only the date and a number, kept on your device by Google Play services' Block Store, so that clearing the app's data does not reset it. This copy is never backed up to the cloud and never reaches us, and it may stay with Google Play services after you uninstall the app.</li>
+        <li>The Pro tools you've tried for free, and an internal reference to the video a tool stays open on. These stay inside the app on your device.</li>
+        <li>A copy of the daily count (only the date and a number) and of the names of the tools you've tried (only the names), kept on your device by Google Play services' Block Store, so that clearing the app's data doesn't reset the count or bring tries back. This copy is never backed up to the cloud and never reaches us, and it may stay with Google Play services after you uninstall the app.</li>
+        <li>A temporary list of the cut times only, read by the cut in the background, then deleted.</li>
       </ul>
       <p>None of this leaves your device, and none of it can identify you.</p>
     </section>
@@ -152,8 +156,8 @@
       <h2>Deleting your data</h2>
       <p>We keep no data about you, so there is nothing for us to delete. To remove what the app keeps on your device:</p>
       <ul>
-        <li>Delete clips in the app's My clips tab, or in the Movies/NaqaCut folder in your gallery.</li>
-        <li>Clear the app's data in Android settings, or uninstall it. This removes everything the app keeps, except the copy of the daily count that Block Store may keep, as described above.</li>
+        <li>Delete clips in the app's My clips tab, or in the Movies/NaqaCut folder in your gallery, and sound and photos in the Music/NaqaCut and Pictures/NaqaCut folders.</li>
+        <li>Clear the app's data in Android settings, or uninstall it. This removes everything the app keeps, except the copy of the daily count and the tried tools that Block Store may keep, as described above.</li>
       </ul>
     </section>
 
@@ -316,6 +320,11 @@
 <symbol id="i-audio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h2M6 8v8M10 4v16M14 7v10M18 10v4M22 12h0"/></symbol>
 <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c.9 0 1.7-.7 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.7 1.7-1.7h2A5.4 5.4 0 0 0 22 11c0-5-4.5-9-10-9z"/></symbol>
 <symbol id="i-crop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></symbol>
+<symbol id="i-move-h" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 8 4 4-4 4"/><path d="M2 12h20"/><path d="m6 8-4 4 4 4"/></symbol>
+<symbol id="i-list-checks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
+<symbol id="i-columns" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+<symbol id="i-arrow-up-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14"/><path d="m18 13-6-6-6 6"/><path d="M12 7v14"/></symbol>
 </defs>
 </svg>
 </body>
